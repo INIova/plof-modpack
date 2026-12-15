@@ -140,7 +140,7 @@
               Рейтинг Натиска по клану
             </h1>
             <p class="mt-1 text-sm text-slate-400">
-              Очки, ранг и бои соклановцев (от ранга <span class="text-purple-300 font-medium">Чемпион</span> и выше).
+              Очки, ранг и бои соклановцев (от ранга <span class="text-purple-300 font-medium">Чемпион</span> и выше). <span class="text-amber-400">★</span> — топ-3 по очкам за бой (от 100 боёв).
             </p>
           </div>
 
@@ -215,6 +215,7 @@
                 <th class="px-4 py-3">Ранг</th>
                 <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none text-right" data-sort="points">Очки</th>
                 <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none text-right" data-sort="battles">Бои</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none text-right" data-sort="eff">Очк./бой</th>
                 <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none text-right" data-sort="rank">Место</th>
               </tr>
             </thead>
@@ -898,9 +899,25 @@
     function renderClanTable() {
       const tbody = document.getElementById('onslaught-tbody');
       const onlyRanked = document.getElementById('only-ranked-cb').checked;
+
+      // Top-3 by points/battles among players with >= 100 battles and Champion+ rank
+      const topEffMap = new Map();
+      clanRows
+        .filter(r => r.points >= 0 && r.battles >= 100)
+        .map(r => ({ id: r.id, eff: r.points / r.battles, points: r.points }))
+        .sort((a, b) => (b.eff !== a.eff ? b.eff - a.eff : b.points - a.points))
+        .slice(0, 3)
+        .forEach((item, i) => topEffMap.set(item.id, { place: i + 1, eff: item.eff }));
+
       let list = onlyRanked ? clanRows.filter(r => r.points >= 0) : clanRows.slice();
 
       list.sort((a, b) => {
+        if (clanSortKey === 'eff') {
+          const ea = (a.points >= 0 && a.battles > 0) ? (a.points / a.battles) : -1;
+          const eb = (b.points >= 0 && b.battles > 0) ? (b.points / b.battles) : -1;
+          if (ea !== eb) return clanSortAsc ? ea - eb : eb - ea;
+          return b.points - a.points;
+        }
         let va = a[clanSortKey];
         let vb = b[clanSortKey];
         if (clanSortKey === 'name') {
@@ -916,7 +933,7 @@
       });
 
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-slate-500">Нет игроков с рангом Чемпион и выше</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-xs text-slate-500">Нет игроков с рангом Чемпион и выше</td></tr>';
         return;
       }
 
@@ -928,16 +945,24 @@
         const batStr = r.battles > 0 ? r.battles.toLocaleString('ru-RU') : '—';
         const posStr = r.rank > 0 ? '#' + r.rank.toLocaleString('ru-RU') : '—';
         const ptsCls = r.points >= 0 ? 'font-bold text-white' : 'text-slate-600';
+        const topInfo = topEffMap.get(r.id);
+        const effVal = (r.points >= 0 && r.battles > 0) ? (r.points / r.battles) : null;
+        const effStr = effVal !== null ? effVal.toFixed(1) : '—';
+        const effCls = topInfo ? 'font-semibold text-amber-300' : (effVal !== null ? 'text-slate-300' : 'text-slate-600');
+        const starBadge = topInfo
+          ? `<span title="Топ-${topInfo.place} по КПД (от 100 боёв): ${topInfo.eff.toFixed(1)} очк./бой" class="ml-1.5 inline-flex items-center text-amber-400 cursor-help">★</span>`
+          : '';
 
         return `
           <tr class="hover:bg-[#141b27] transition">
             <td class="px-4 py-2.5 text-xs text-slate-500 mono">${idx + 1}</td>
-            <td class="px-4 py-2.5 font-medium text-slate-100">${r.name}</td>
+            <td class="px-4 py-2.5 font-medium text-slate-100">${r.name}${starBadge}</td>
             <td class="px-4 py-2.5">
               <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${rankBadge.cls}">${rankBadge.label}</span>
             </td>
             <td class="px-4 py-2.5 text-right mono ${ptsCls}">${ptsStr}</td>
             <td class="px-4 py-2.5 text-right mono text-slate-300">${batStr}</td>
+            <td class="px-4 py-2.5 text-right mono text-xs ${effCls}">${effStr}</td>
             <td class="px-4 py-2.5 text-right mono text-slate-400 text-xs">${posStr}</td>
           </tr>
         `;
@@ -977,24 +1002,52 @@
         setOnslaughtProgress(10, `Поиск клана [${tag}]...`);
         const sResp = await fetch(`${workerUrl}/?action=search&tag=${encodeURIComponent(tag)}`);
         if (!sResp.ok) throw new Error('Ошибка поиска клана (HTTP ' + sResp.status + ')');
-        const clans = await sResp.json();
-        const match = Array.isArray(clans)
-          ? (clans.find(c => (c.tag || '').toUpperCase() === tag) || clans[0])
-          : null;
-
-        if (!match || !match.clan_id) {
-          throw new Error(`Клан [${tag}] не найден.`);
+        const sRaw = await sResp.text();
+        let clansJson;
+        try {
+          clansJson = JSON.parse(sRaw);
+        } catch (e) {
+          throw new Error('Воркер вернул не JSON: ' + sRaw.slice(0, 120));
         }
 
-        setOnslaughtProgress(25, `Загрузка состава [${match.tag}]...`);
-        const cResp = await fetch(`${workerUrl}/?action=clan&clan_id=${match.clan_id}`);
-        if (!cResp.ok) throw new Error('Ошибка загрузки состава клана');
-        const cData = await cResp.json();
-        const clanInfo = Array.isArray(cData) ? cData[0] : cData;
+        let clansList = [];
+        if (Array.isArray(clansJson)) {
+          clansList = clansJson;
+        } else if (clansJson && typeof clansJson === 'object') {
+          clansList = clansJson.items || clansJson.clans || clansJson.data || clansJson.result ||
+            Object.values(clansJson).find(v => Array.isArray(v)) || [];
+        }
+
+        const match = clansList.find(c => ((c.tag || c.clan_tag || '').toUpperCase() === tag)) || clansList[0] || null;
+        const matchId = match ? (match.clan_id || match.id || match.clanId) : null;
+        const matchTag = match ? (match.tag || match.clan_tag || tag) : tag;
+
+        if (!match || !matchId) {
+          throw new Error(`Клан [${tag}] не найден. Ответ шлюза: ` + sRaw.slice(0, 160));
+        }
+
+        setOnslaughtProgress(25, `Загрузка состава [${matchTag}]...`);
+        const cResp = await fetch(`${workerUrl}/?action=clan&clan_id=${matchId}`);
+        if (!cResp.ok) throw new Error('Ошибка загрузки состава клана (HTTP ' + cResp.status + ')');
+        const cRaw = await cResp.text();
+        let cData;
+        try {
+          cData = JSON.parse(cRaw);
+        } catch (e) {
+          throw new Error('Ошибка ответа состава: ' + cRaw.slice(0, 120));
+        }
+
+        let clanInfo = null;
+        if (Array.isArray(cData)) {
+          clanInfo = cData[0];
+        } else if (cData && typeof cData === 'object') {
+          clanInfo = cData[String(matchId)] || cData.data?.[String(matchId)] || cData.items?.[0] ||
+            (cData.members ? cData : Object.values(cData).find(v => v && typeof v === 'object' && Array.isArray(v.members)));
+        }
         const members = (clanInfo && Array.isArray(clanInfo.members)) ? clanInfo.members : [];
 
         if (members.length === 0) {
-          throw new Error(`В клане [${match.tag}] не найдено игроков.`);
+          throw new Error(`В клане [${matchTag}] не найдено игроков. Ответ: ` + cRaw.slice(0, 160));
         }
 
         const rowsMap = {};
@@ -1036,7 +1089,7 @@
         clanRows = Object.values(rowsMap);
         const rankedCount = clanRows.filter(r => r.points >= 0).length;
 
-        document.getElementById('clan-badge-title').textContent = `[${match.tag}] ${match.name || ''}`;
+        document.getElementById('clan-badge-title').textContent = `[${matchTag}] ${(clanInfo && clanInfo.name) || match.name || ''}`;
         document.getElementById('clan-members-count').textContent = clanRows.length;
         document.getElementById('clan-ranked-count').textContent = rankedCount;
         document.getElementById('clan-summary-bar').classList.remove('hidden');
