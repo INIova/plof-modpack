@@ -17,10 +17,14 @@
     .glass-card {
       background: #131822;
       border: 1px solid #222a38;
-      transition: border-color 0.18s ease, transform 0.18s ease;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
     }
     .glass-card:hover {
       border-color: #364359;
+    }
+    .glass-card.is-selected {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: #151b26;
     }
     .kbd {
       display: inline-flex;
@@ -48,28 +52,47 @@
     <span id="toast-text">Скопировано</span>
   </div>
 
-  <!-- Download / Hosting Info Modal -->
-  <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-2xl border border-[#2a3447] bg-[#131822] p-6 shadow-2xl">
+  <!-- Confirm Non-Tanki Folder Modal -->
+  <div id="confirm-dir-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-[#2a3447] bg-[#131822] p-6 shadow-2xl">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <span class="inline-block rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-400 border border-amber-500/20">Релиз ещё не привязан</span>
-          <h3 class="mt-2 text-lg font-semibold text-white">Как подключить кнопку скачивания</h3>
+          <span class="inline-block rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-400 border border-amber-500/20">Проверка папки</span>
+          <h3 class="mt-2 text-lg font-semibold text-white">Не найден Tanki.exe</h3>
         </div>
-        <button id="close-modal-btn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Закрыть">
+        <button id="close-confirm-btn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Закрыть">
           <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="mt-4 space-y-3 text-sm text-slate-300 leading-relaxed">
-        <p>Сейчас кнопка ждёт прямую ссылку на установщик <code class="mono text-amber-300">PLOF_ModPack_1.47.0.0.exe</code> (или <code class="mono text-amber-300">.zip</code>).</p>
-        <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
-          <li>Соберём единый <code class="mono text-slate-200">.exe</code> установщик через Inno Setup.</li>
-          <li>Загрузи <code class="mono text-slate-200">.exe</code> в <strong>GitHub Releases</strong> своего репозитория (бесплатно и без рекламы).</li>
-          <li>Вставь ссылку в переменную <code class="mono text-amber-300">DOWNLOAD_URL</code> в начале скрипта в этом <code class="mono text-slate-200">index.html</code>.</li>
-        </ol>
+      <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+        В выбранной папке <code id="chosen-dir-name" class="mono text-amber-300"></code> нет файла <code class="mono text-slate-200">Tanki.exe</code>. Обычно нужна корневая папка игры (например, <code class="mono text-slate-200">D:\Games\Mir_Tankov_RU\Tanki</code>).
+      </p>
+      <p class="mt-2 text-xs text-slate-400">Всё равно создать внутри <code class="mono">res_mods\1.47.0.0\...</code> и установить моды?</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="confirm-cancel-btn" class="rounded-lg border border-[#2a3447] px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Выбрать другую</button>
+        <button id="confirm-proceed-btn" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">Установить сюда</button>
       </div>
-      <div class="mt-6 flex justify-end gap-2">
-        <button id="modal-ok-btn" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">Понятно</button>
+    </div>
+  </div>
+
+  <!-- Unsupported Browser Modal -->
+  <div id="browser-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-[#2a3447] bg-[#131822] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-block rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-400 border border-amber-500/20">Браузер не поддерживает запись</span>
+          <h3 class="mt-2 text-lg font-semibold text-white">Автоустановка работает в Chrome / Edge / Яндексе</h3>
+        </div>
+        <button id="close-browser-btn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Закрыть">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+        Твой браузер (например, Firefox или Safari) блокирует прямую запись в папку на диске. Ты можешь открыть эту страницу в <strong>Chrome, Edge, Яндекс.Браузере или Opera</strong> — либо скачать выбранные <code class="mono text-amber-300">.pyc</code> файлы вручную.
+      </p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="browser-ok-btn" class="rounded-lg border border-[#2a3447] px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Закрыть</button>
+        <button id="fallback-download-btn" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">Скачать выбранные (.pyc)</button>
       </div>
     </div>
   </div>
@@ -86,16 +109,16 @@
             <span class="font-semibold text-white tracking-tight">PLOF ModPack</span>
             <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-300 mono">1.47.0.0</span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Мир танков · Сборка от INlova</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Мир танков · Сборка от INIova</p>
         </div>
       </div>
 
       <nav class="flex items-center gap-2 sm:gap-3">
         <a href="#mods" class="rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-800/60 transition">Моды</a>
-        <a href="#install" class="rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-800/60 transition">Установка</a>
-        <button id="header-download-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">
+        <a href="#install" class="rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-800/60 transition">Как работает</a>
+        <button id="header-install-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          <span>Скачать</span>
+          <span>Установить (<span id="header-count">5</span>)</span>
         </button>
       </nav>
     </div>
@@ -104,37 +127,57 @@
   <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
 
     <!-- Hero -->
-    <section class="mb-10">
+    <section class="mb-8">
       <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 mb-4">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-        100% Fair Play · без запрещённых функций
+        100% Fair Play · установка прямо с сайта без .exe
       </div>
       <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">
         Лёгкий пак модов без лишнего мусора
       </h1>
       <p class="mt-3 max-w-2xl text-sm sm:text-base text-slate-400 leading-relaxed">
-        Только нужные инструменты для турниров, Натиска и комфортной игры: рейтинг Comp7, трекер серий BO3/BO5, безлимитный тихий ЧС и мониторинг лагов. Без просадок FPS и тяжёлых библиотек.
+        Выбери нужные моды галочками ниже, нажми кнопку установки и укажи папку с игрой — сайт сам разложит файлы в <code class="mono text-slate-300">res_mods\1.47.0.0</code>. Без антивирусов, рекламы и лишних программ.
       </p>
 
-      <!-- Quick Stats + Main CTA -->
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <button id="hero-download-btn" class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/10 hover:bg-amber-400 transition">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          <span>Скачать установщик (.exe)</span>
-        </button>
-        <a href="#mods" class="inline-flex items-center gap-2 rounded-xl border border-[#2a3447] bg-[#131822] px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500 transition">
-          <span>Что внутри и как работает</span>
-        </a>
+      <!-- Install Bar -->
+      <div class="mt-6 rounded-2xl border border-amber-500/25 bg-[#121824] p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold text-white">
+              Выбрано модов: <span id="selected-count" class="text-amber-400">5</span> из <span id="total-count">6</span>
+            </div>
+            <div class="mt-1 flex flex-wrap gap-2 text-xs">
+              <button id="select-ready-btn" class="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition">Только проверенные</button>
+              <span class="text-slate-600">·</span>
+              <button id="select-all-btn" class="text-slate-300 hover:text-white underline underline-offset-2 transition">Выбрать все</button>
+              <span class="text-slate-600">·</span>
+              <button id="select-none-btn" class="text-slate-400 hover:text-slate-200 underline underline-offset-2 transition">Снять все</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="hero-install-btn" class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/10 hover:bg-amber-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              <span>Выбрать папку игры и установить</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Install Log -->
+        <div id="install-log-wrap" class="hidden mt-4 rounded-xl border border-[#222a38] bg-[#0b0e14] p-3.5">
+          <div id="install-status-title" class="text-xs font-semibold text-slate-200 mb-2">Статус установки:</div>
+          <ul id="install-log-list" class="space-y-1 text-xs mono text-slate-300"></ul>
+        </div>
       </div>
 
       <!-- Summary strip -->
-      <div class="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="rounded-xl border border-[#1e2636] bg-[#111620] p-3.5">
           <div class="text-xs text-slate-400">Всего модов</div>
           <div id="stat-total" class="mt-1 text-xl font-bold text-white">6</div>
         </div>
         <div class="rounded-xl border border-[#1e2636] bg-[#111620] p-3.5">
-          <div class="text-xs text-slate-400">Готовы к игре</div>
+          <div class="text-xs text-slate-400">Проверены в бою</div>
           <div id="stat-ready" class="mt-1 text-xl font-bold text-emerald-400">2</div>
         </div>
         <div class="rounded-xl border border-[#1e2636] bg-[#111620] p-3.5">
@@ -152,8 +195,8 @@
     <section id="mods" class="mb-12 scroll-mt-20">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
-          <h2 class="text-xl font-semibold text-white">Состав модпака и управление</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Краткая шпаргалка по каждому моду: что делает, какие кнопки нажимать и текущий статус.</p>
+          <h2 class="text-xl font-semibold text-white">Состав модпака (отметь нужные)</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Нажми на карточку или чекбокс, чтобы включить мод в установку, и «Как работает →» для шпаргалки.</p>
         </div>
 
         <!-- Search -->
@@ -210,25 +253,25 @@
 
     <!-- Installation Section -->
     <section id="install" class="mb-10 scroll-mt-20">
-      <h2 class="text-xl font-semibold text-white mb-4">Установка и обновление</h2>
+      <h2 class="text-xl font-semibold text-white mb-4">Как работает веб-установщик</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="glass-card rounded-xl p-5">
           <div class="flex items-center gap-2.5 text-amber-400 font-semibold text-sm mb-2">
             <span class="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/15 text-xs">1</span>
-            Через установщик (.exe) — для всех
+            В 3 клика через браузер
           </div>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Скачай один файл <code class="mono text-slate-200">PLOF_ModPack_1.47.0.0.exe</code>, запусти и выбери галочками нужные моды. Установщик сам найдёт папку с игрой и скопирует всё куда надо — без Python и командной строки.
+            Отметь нужные моды, нажми <strong>«Выбрать папку игры и установить»</strong> и укажи корневую папку (где лежит <code class="mono text-slate-200">Tanki.exe</code>). Браузер спросит разрешение на запись в папку — нажми «Разрешить». Работает в Chrome, Edge, Яндексе и Opera.
           </p>
         </div>
 
         <div class="glass-card rounded-xl p-5">
           <div class="flex items-center gap-2.5 text-slate-200 font-semibold text-sm mb-2">
             <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs text-slate-300">2</span>
-            Папка модов в клиенте
+            Куда ставятся файлы
           </div>
           <p class="text-sm text-slate-400 leading-relaxed mb-3">
-            Все скомпилированные <code class="mono text-slate-200">.pyc</code> файлы ставятся сюда:
+            Сайт сам создаёт нужные подпапки и кладёт <code class="mono text-slate-200">.pyc</code> сюда:
           </p>
           <div class="flex items-center justify-between gap-2 rounded-lg border border-[#222a38] bg-[#0b0e14] px-3 py-2">
             <code id="mods-path" class="mono text-xs text-amber-300 truncate">D:\Games\Mir_Tankov_RU\Tanki\res_mods\1.47.0.0\scripts\client\gui\mods\</code>
@@ -241,12 +284,12 @@
   </main>
 
   <footer class="border-t border-[#1c2331] py-6 text-center text-xs text-slate-500">
-    PLOF ModPack · Мир танков 1.47.0.0 · Сделано без лишнего софта и рекламы
+    PLOF ModPack · Мир танков 1.47.0.0 · Сборка от INIova
   </footer>
 
   <script>
-    // Вставь сюда прямую ссылку на .exe с GitHub Releases, когда соберём установщик:
-    const DOWNLOAD_URL = '';
+    const GAME_VERSION = '1.47.0.0';
+    const MODS_BASE_URL = './mods/';
 
     const MODS = [
       {
@@ -257,6 +300,7 @@
         status: 'ready',
         statusLabel: 'Проверен',
         hotkeys: ['Авто', 'F9'],
+        defaultChecked: true,
         short: 'Показывает очки и число боёв игроков в Натиске прямо рядом с ником.',
         howItWorks: 'При первом засвете игрока подгружает рейтинг с клиентского шлюза Мир танков и дописывает [очки|бои] к нику. По нажатию F9 выводит общую сводку в боевой чат. Мерцание иконок исправлено.',
         tech: 'Lesta Comp7 Gateway (gzip JSON) · без API-ключа'
@@ -269,6 +313,7 @@
         status: 'ready',
         statusLabel: 'Проверен',
         hotkeys: ['Авто'],
+        defaultChecked: true,
         short: 'Убирает все нашивки перед никами игроков в ушах и по Tab.',
         howItWorks: 'Работает полностью автоматически сразу после входа в бой, никаких кнопок нажимать не нужно. Интерфейс в бою становится чище.',
         tech: 'Перехват VehicleArenaInfoVO (badges)'
@@ -281,6 +326,7 @@
         status: 'testing',
         statusLabel: 'Ждёт теста в турнире',
         hotkeys: ['F10', 'Shift + F10'],
+        defaultChecked: true,
         short: 'Считает счёт серии BO3/BO5 и живой урон команды в BO1.',
         howItWorks: 'В бою по F10 показывает текущую сводку и разницу по командному урону. В ангаре Shift+F10 сбрасывает накопленную серию. Требуется финальная проверка итога 0:1 в BO3.',
         tech: 'InputHandler + локальное сохранение серии'
@@ -293,6 +339,7 @@
         status: 'testing',
         statusLabel: 'Почти готов (проверка X=265)',
         hotkeys: ['Авто'],
+        defaultChecked: true,
         short: 'Рисует стабильность пинга (±мс) и счётчик лагов рядом с Ping.',
         howItWorks: 'Показывает разброс пинга за последние 10 секунд, число пролагов и процент времени в лагах: «Лаги: N (P%)». Выводится в левом верхнем углу (X=265, Y=16).',
         tech: 'DebugPanel.updateDebugInfo + updateReplayDebugInfo'
@@ -305,6 +352,7 @@
         status: 'testing',
         statusLabel: 'Собран, ждёт теста',
         hotkeys: ['ПКМ по нику'],
+        defaultChecked: true,
         short: 'Обходит лимит в 1000 человек в чёрном списке (хватает на 100к+).',
         howItWorks: 'Добавляй и удаляй через обычное меню ПКМ по нику союзника или противника. Работает как штатный ЧС (скрывает ЛС в ангаре, приглашения и боевой чат), но без уведомлений и лимитов.',
         tech: 'База: mods/configs/unlimited_bl.json · O(1) set'
@@ -317,8 +365,9 @@
         status: 'paused',
         statusLabel: 'На паузе',
         hotkeys: ['Авто'],
+        defaultChecked: false,
         short: 'Попытка ограничить FPS ангара под герцовку монитора.',
-        howItWorks: 'Сейчас заморожен: через g_monitorSettings и engine_config.xml на 60 Гц мониторе держится стандартные 59–60 FPS. Включать в финальный пак по желанию.',
+        howItWorks: 'Сейчас заморожен: через g_monitorSettings и engine_config.xml на 60 Гц мониторе держится стандартные 59–60 FPS. Включать по желанию.',
         tech: 'g_monitorSettings + ResMgr (без _ctypes)'
       }
     ];
@@ -326,6 +375,8 @@
     let activeFilter = 'all';
     let searchQuery = '';
     const expandedIds = new Set();
+    const selectedIds = new Set(MODS.filter(m => m.defaultChecked).map(m => m.id));
+    let pendingDirHandle = null;
 
     function showToast(text) {
       const toast = document.getElementById('toast');
@@ -337,23 +388,15 @@
       window._toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 2200);
+      }, 2400);
     }
 
-    function handleDownload() {
-      if (DOWNLOAD_URL && DOWNLOAD_URL.trim().length > 0) {
-        window.open(DOWNLOAD_URL, '_blank', 'noopener');
-      } else {
-        const modal = document.getElementById('download-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('download-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function updateCounters() {
+      const count = selectedIds.size;
+      document.getElementById('selected-count').textContent = count;
+      document.getElementById('header-count').textContent = count;
+      const heroBtn = document.getElementById('hero-install-btn');
+      heroBtn.disabled = count === 0;
     }
 
     function getStatusBadgeClass(status) {
@@ -387,17 +430,21 @@
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map(m => {
         const isOpen = expandedIds.has(m.id);
+        const isSelected = selectedIds.has(m.id);
         return `
-          <article class="glass-card rounded-xl p-5 flex flex-col justify-between">
+          <article class="glass-card ${isSelected ? 'is-selected' : ''} rounded-xl p-5 flex flex-col justify-between">
             <div>
               <div class="flex items-start justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-base font-semibold text-white">${m.name}</h3>
-                    <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-300 mono">${m.version}</span>
+                <label class="flex items-start gap-3 cursor-pointer select-none">
+                  <input type="checkbox" data-check="${m.id}" ${isSelected ? 'checked' : ''} class="mt-1 h-4 w-4 rounded border-slate-600 bg-[#0b0e14] text-amber-500 accent-amber-500 cursor-pointer shrink-0" />
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-base font-semibold text-white">${m.name}</h3>
+                      <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-300 mono">${m.version}</span>
+                    </div>
+                    <div class="mt-1 text-xs text-slate-500 mono">${m.file}</div>
                   </div>
-                  <div class="mt-1 text-xs text-slate-500 mono">${m.file}</div>
-                </div>
+                </label>
                 <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${getStatusBadgeClass(m.status)}">
                   ${m.statusLabel}
                 </span>
@@ -441,6 +488,143 @@
       });
     }
 
+    function addLogLine(text, colorClass) {
+      const wrap = document.getElementById('install-log-wrap');
+      const list = document.getElementById('install-log-list');
+      wrap.classList.remove('hidden');
+      const li = document.createElement('li');
+      li.className = colorClass || 'text-slate-300';
+      li.textContent = text;
+      list.appendChild(li);
+    }
+
+    function clearLog(title) {
+      const wrap = document.getElementById('install-log-wrap');
+      const list = document.getElementById('install-log-list');
+      document.getElementById('install-status-title').textContent = title;
+      list.innerHTML = '';
+      wrap.classList.remove('hidden');
+    }
+
+    async function ensureModsSubdir(rootHandle) {
+      const parts = ['res_mods', GAME_VERSION, 'scripts', 'client', 'gui', 'mods'];
+      let curr = rootHandle;
+      for (const part of parts) {
+        curr = await curr.getDirectoryHandle(part, { create: true });
+      }
+      return curr;
+    }
+
+    async function installToDirectory(rootHandle) {
+      const chosenMods = MODS.filter(m => selectedIds.has(m.id));
+      if (chosenMods.length === 0) {
+        showToast('Сначала выбери хотя бы один мод');
+        return;
+      }
+
+      clearLog(`Установка в папку «${rootHandle.name}»...`);
+      let targetDir;
+      try {
+        targetDir = await ensureModsSubdir(rootHandle);
+      } catch (err) {
+        addLogLine(`✗ Нет прав на запись в папку: ${err.message}`, 'text-rose-400');
+        return;
+      }
+
+      let okCount = 0;
+      for (const mod of chosenMods) {
+        try {
+          const resp = await fetch(`${MODS_BASE_URL}${mod.file}`, { cache: 'no-store' });
+          if (!resp.ok) {
+            throw new Error(`файл не загружен на сервер (HTTP ${resp.status})`);
+          }
+          const buf = await resp.arrayBuffer();
+          const fileHandle = await targetDir.getFileHandle(mod.file, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(buf);
+          await writable.close();
+          okCount += 1;
+          addLogLine(`✓ ${mod.file} (${mod.version}) — установлен`, 'text-emerald-400');
+        } catch (err) {
+          addLogLine(`✗ ${mod.file} — ${err.message}`, 'text-rose-400');
+        }
+      }
+
+      if (okCount === chosenMods.length) {
+        document.getElementById('install-status-title').textContent = `Готово! Установлено модов: ${okCount} из ${chosenMods.length}. Можно запускать игру.`;
+        showToast(`Установлено модов: ${okCount}`);
+      } else {
+        document.getElementById('install-status-title').textContent = `Завершено: установлено ${okCount} из ${chosenMods.length}. Проверь, что .pyc лежат в папке mods/ на GitHub.`;
+      }
+    }
+
+    async function startInstallFlow() {
+      if (selectedIds.size === 0) {
+        showToast('Выбери хотя бы один мод галочкой');
+        return;
+      }
+
+      if (typeof window.showDirectoryPicker !== 'function') {
+        const modal = document.getElementById('browser-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return;
+      }
+
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        let hasTankiExe = false;
+        try {
+          await dirHandle.getFileHandle('Tanki.exe');
+          hasTankiExe = true;
+        } catch (e) {
+          hasTankiExe = false;
+        }
+
+        if (!hasTankiExe) {
+          pendingDirHandle = dirHandle;
+          document.getElementById('chosen-dir-name').textContent = dirHandle.name;
+          const modal = document.getElementById('confirm-dir-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          return;
+        }
+
+        await installToDirectory(dirHandle);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('Не удалось открыть папку');
+      }
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-dir-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeBrowserModal() {
+      const modal = document.getElementById('browser-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fallbackDownloadSelected() {
+      const chosenMods = MODS.filter(m => selectedIds.has(m.id));
+      chosenMods.forEach((mod, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = `${MODS_BASE_URL}${mod.file}`;
+          a.download = mod.file;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }, idx * 250);
+      });
+      closeBrowserModal();
+      showToast(`Запущено скачивание файлов: ${chosenMods.length}`);
+    }
+
     // Event bindings
     document.getElementById('filter-tabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.filter-btn');
@@ -452,6 +636,16 @@
 
     document.getElementById('search-input').addEventListener('input', (e) => {
       searchQuery = e.target.value;
+      renderMods();
+    });
+
+    document.getElementById('mods-grid').addEventListener('change', (e) => {
+      const cb = e.target.closest('[data-check]');
+      if (!cb) return;
+      const id = cb.getAttribute('data-check');
+      if (cb.checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      updateCounters();
       renderMods();
     });
 
@@ -470,6 +664,25 @@
         const fname = copyBtn.getAttribute('data-copy-file');
         copyText(fname, `Скопировано: ${fname}`);
       }
+    });
+
+    document.getElementById('select-ready-btn').addEventListener('click', () => {
+      selectedIds.clear();
+      MODS.filter(m => m.status === 'ready').forEach(m => selectedIds.add(m.id));
+      updateCounters();
+      renderMods();
+    });
+
+    document.getElementById('select-all-btn').addEventListener('click', () => {
+      MODS.forEach(m => selectedIds.add(m.id));
+      updateCounters();
+      renderMods();
+    });
+
+    document.getElementById('select-none-btn').addEventListener('click', () => {
+      selectedIds.clear();
+      updateCounters();
+      renderMods();
     });
 
     function copyText(text, msg) {
@@ -501,19 +714,32 @@
       copyText(path, 'Путь к папке модов скопирован');
     });
 
-    document.getElementById('header-download-btn').addEventListener('click', handleDownload);
-    document.getElementById('hero-download-btn').addEventListener('click', handleDownload);
-    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
-    document.getElementById('modal-ok-btn').addEventListener('click', closeModal);
-    document.getElementById('download-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'download-modal') closeModal();
+    document.getElementById('header-install-btn').addEventListener('click', startInstallFlow);
+    document.getElementById('hero-install-btn').addEventListener('click', startInstallFlow);
+
+    document.getElementById('close-confirm-btn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+      closeConfirmModal();
+      startInstallFlow();
     });
+    document.getElementById('confirm-proceed-btn').addEventListener('click', async () => {
+      const dir = pendingDirHandle;
+      pendingDirHandle = null;
+      closeConfirmModal();
+      if (dir) await installToDirectory(dir);
+    });
+
+    document.getElementById('close-browser-btn').addEventListener('click', closeBrowserModal);
+    document.getElementById('browser-ok-btn').addEventListener('click', closeBrowserModal);
+    document.getElementById('fallback-download-btn').addEventListener('click', fallbackDownloadSelected);
 
     // Update summary counters dynamically
     document.getElementById('stat-total').textContent = MODS.length;
+    document.getElementById('total-count').textContent = MODS.length;
     document.getElementById('stat-ready').textContent = MODS.filter(m => m.status === 'ready').length;
     document.getElementById('stat-testing').textContent = MODS.filter(m => m.status === 'testing').length;
 
+    updateCounters();
     renderMods();
   </script>
 </body>
