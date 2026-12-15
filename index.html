@@ -58,6 +58,11 @@
         </div>
       </div>
 
+      <nav class="flex items-center gap-1 rounded-xl border border-[#1d2432] bg-[#10151e] p-1 shrink-0">
+        <button id="tab-mods-btn" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition">Моды</button>
+        <button id="tab-onslaught-btn" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition">Натиск клана</button>
+      </nav>
+
       <div class="flex items-center gap-2.5 shrink-0">
         <div id="visitor-badge" title="Посетители сайта" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#1d2432] bg-[#10151e] px-2.5 py-1.5 text-[11px] text-slate-400">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
@@ -74,6 +79,7 @@
 
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
 
+    <div id="view-mods">
     <!-- Compact Hero + Action Bar -->
     <section class="mb-6 rounded-2xl border border-[#1d2432] bg-[#0e131b] p-5 sm:p-6">
       <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -123,6 +129,100 @@
 
     <!-- Mods Grid -->
     <section id="mods-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></section>
+    </div>
+
+    <!-- Onslaught Clan Leaderboard View -->
+    <section id="view-onslaught" class="hidden space-y-5">
+      <div class="rounded-2xl border border-[#1d2432] bg-[#0e131b] p-5 sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Рейтинг Натиска по клану
+            </h1>
+            <p class="mt-1 text-sm text-slate-400">
+              Очки, ранг и бои соклановцев (от ранга <span class="text-purple-300 font-medium">Чемпион</span> и выше).
+            </p>
+          </div>
+
+          <form id="clan-search-form" class="flex items-center gap-2 shrink-0">
+            <input id="clan-tag-input" type="text" value="PLOF" maxlength="10" placeholder="Тег клана (PLOF)"
+              class="w-36 sm:w-40 rounded-xl border border-[#263042] bg-[#090c11] px-3.5 py-2.5 text-sm font-semibold uppercase text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none mono" />
+            <button id="clan-search-btn" type="submit"
+              class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              Показать
+            </button>
+          </form>
+        </div>
+
+        <!-- Worker URL Setup Box (shown if not configured) -->
+        <div id="worker-setup-box" class="hidden mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="text-xs text-slate-300 leading-relaxed">
+              <strong class="text-amber-300">Нужен адрес Cloudflare Worker:</strong> вставь ссылку вида <span class="mono text-slate-200">https://plof-onslaught.xxx.workers.dev</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <input id="worker-url-input" type="url" placeholder="https://...workers.dev"
+                class="w-56 sm:w-64 rounded-lg border border-[#263042] bg-[#090c11] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none mono" />
+              <button id="save-worker-btn" type="button"
+                class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition">
+                Сохранить
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="onslaught-progress-wrap" class="hidden mt-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+            <span id="onslaught-progress-text">Поиск клана...</span>
+            <span id="onslaught-progress-pct" class="mono text-slate-300">0%</span>
+          </div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#18202c]">
+            <div id="onslaught-progress-bar" class="h-full w-0 bg-amber-500 transition-all duration-200"></div>
+          </div>
+        </div>
+
+        <!-- Error Box -->
+        <div id="onslaught-error" class="hidden mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300"></div>
+
+        <!-- Summary Bar -->
+        <div id="clan-summary-bar" class="hidden mt-4 pt-3.5 border-t border-[#1a212e] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-slate-300">
+            <span id="clan-badge-title" class="font-bold text-white"></span>
+            <span class="text-slate-600">·</span>
+            <span>Игроков: <strong id="clan-members-count" class="text-white mono">0</strong></span>
+            <span class="text-slate-600">·</span>
+            <span>Чемпион+: <strong id="clan-ranked-count" class="text-emerald-300 mono">0</strong></span>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-300">
+              <input id="only-ranked-cb" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-600 bg-[#090c11] accent-amber-500" />
+              <span>Только Чемпион+</span>
+            </label>
+            <button id="toggle-worker-btn" type="button" class="text-slate-500 hover:text-slate-300 transition">Прокси</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard Table -->
+      <div id="onslaught-table-wrap" class="hidden overflow-hidden rounded-2xl border border-[#1d2432] bg-[#10151e]">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-[#1d2432] bg-[#0b0f16] text-xs font-medium text-slate-400">
+              <tr>
+                <th class="px-4 py-3 w-12">#</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none" data-sort="name">Игрок</th>
+                <th class="px-4 py-3">Ранг</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none text-right" data-sort="points">Очки</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none text-right" data-sort="battles">Бои</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-white transition select-none text-right" data-sort="rank">Место</th>
+              </tr>
+            </thead>
+            <tbody id="onslaught-tbody" class="divide-y divide-[#181f2c]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
   </main>
 
@@ -734,6 +834,265 @@
         // Keep fallback dashes if offline
       }
     }
+
+    // --- Onslaught Clan Leaderboard ---
+    const DEFAULT_WORKER_URL = 'https://plof-onslaught.amalishanov2003.workers.dev';
+    const RANK_META = {
+      1: { name: 'Легенда', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+      2: { name: 'Чемпион', cls: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+      3: { name: 'Золото', cls: 'bg-yellow-500/10 text-yellow-300 border-yellow-500/25' },
+      4: { name: 'Серебро', cls: 'bg-slate-400/10 text-slate-300 border-slate-400/25' },
+      5: { name: 'Бронза', cls: 'bg-orange-500/10 text-orange-300 border-orange-500/25' },
+      6: { name: 'Железо', cls: 'bg-slate-700/40 text-slate-400 border-slate-600/40' }
+    };
+    const DIV_LETTERS = { 1: 'A', 2: 'B', 3: 'C' };
+
+    let clanRows = [];
+    let clanSortKey = 'points';
+    let clanSortAsc = false;
+    let isClanLoading = false;
+
+    function getWorkerUrl() {
+      if (DEFAULT_WORKER_URL) return DEFAULT_WORKER_URL.replace(/\/+$/, '');
+      try {
+        return (localStorage.getItem('plof_worker_url') || '').trim().replace(/\/+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function switchTab(tab) {
+      const viewMods = document.getElementById('view-mods');
+      const viewOnslaught = document.getElementById('view-onslaught');
+      const btnMods = document.getElementById('tab-mods-btn');
+      const btnOnslaught = document.getElementById('tab-onslaught-btn');
+
+      if (tab === 'onslaught') {
+        viewMods.classList.add('hidden');
+        viewOnslaught.classList.remove('hidden');
+        btnOnslaught.className = 'rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition';
+        btnMods.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition';
+        if (!getWorkerUrl()) {
+          document.getElementById('worker-setup-box').classList.remove('hidden');
+        } else if (clanRows.length === 0 && !isClanLoading) {
+          loadClanOnslaught(document.getElementById('clan-tag-input').value);
+        }
+      } else {
+        viewOnslaught.classList.add('hidden');
+        viewMods.classList.remove('hidden');
+        btnMods.className = 'rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition';
+        btnOnslaught.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function decodeRank(p1) {
+      if (!p1) return { label: 'Ниже Чемпиона', cls: 'bg-slate-800/70 text-slate-500 border-slate-700/60' };
+      const code = parseInt(p1, 10);
+      const rNum = Math.floor(code / 10);
+      const dNum = code % 10;
+      const meta = RANK_META[rNum] || { name: 'Ранг ' + rNum, cls: 'bg-slate-800 text-slate-400 border-slate-700' };
+      const div = DIV_LETTERS[dNum] ? ' ' + DIV_LETTERS[dNum] : '';
+      return { label: meta.name + div, cls: meta.cls };
+    }
+
+    function renderClanTable() {
+      const tbody = document.getElementById('onslaught-tbody');
+      const onlyRanked = document.getElementById('only-ranked-cb').checked;
+      let list = onlyRanked ? clanRows.filter(r => r.points >= 0) : clanRows.slice();
+
+      list.sort((a, b) => {
+        let va = a[clanSortKey];
+        let vb = b[clanSortKey];
+        if (clanSortKey === 'name') {
+          return clanSortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        if (clanSortKey === 'rank') {
+          va = va > 0 ? va : 9999999;
+          vb = vb > 0 ? vb : 9999999;
+          return clanSortAsc ? vb - va : va - vb;
+        }
+        if (va !== vb) return clanSortAsc ? va - vb : vb - va;
+        return b.battles - a.battles;
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-slate-500">Нет игроков с рангом Чемпион и выше</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((r, idx) => {
+        const rankBadge = r.points >= 0
+          ? decodeRank(r.p1)
+          : { label: 'Ниже Чемпиона', cls: 'bg-slate-800/60 text-slate-500 border-slate-700/50' };
+        const ptsStr = r.points >= 0 ? r.points.toLocaleString('ru-RU') : '—';
+        const batStr = r.battles > 0 ? r.battles.toLocaleString('ru-RU') : '—';
+        const posStr = r.rank > 0 ? '#' + r.rank.toLocaleString('ru-RU') : '—';
+        const ptsCls = r.points >= 0 ? 'font-bold text-white' : 'text-slate-600';
+
+        return `
+          <tr class="hover:bg-[#141b27] transition">
+            <td class="px-4 py-2.5 text-xs text-slate-500 mono">${idx + 1}</td>
+            <td class="px-4 py-2.5 font-medium text-slate-100">${r.name}</td>
+            <td class="px-4 py-2.5">
+              <span class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${rankBadge.cls}">${rankBadge.label}</span>
+            </td>
+            <td class="px-4 py-2.5 text-right mono ${ptsCls}">${ptsStr}</td>
+            <td class="px-4 py-2.5 text-right mono text-slate-300">${batStr}</td>
+            <td class="px-4 py-2.5 text-right mono text-slate-400 text-xs">${posStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setOnslaughtProgress(pct, text) {
+      const wrap = document.getElementById('onslaught-progress-wrap');
+      wrap.classList.remove('hidden');
+      document.getElementById('onslaught-progress-bar').style.width = pct + '%';
+      document.getElementById('onslaught-progress-pct').textContent = pct + '%';
+      document.getElementById('onslaught-progress-text').textContent = text;
+    }
+
+    async function loadClanOnslaught(tagRaw) {
+      if (isClanLoading) return;
+      const errBox = document.getElementById('onslaught-error');
+      errBox.classList.add('hidden');
+
+      const workerUrl = getWorkerUrl();
+      if (!workerUrl) {
+        document.getElementById('worker-setup-box').classList.remove('hidden');
+        errBox.textContent = 'Сначала укажи адрес Cloudflare Worker выше.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const tag = tagRaw.trim().toUpperCase();
+      if (!tag) return;
+
+      isClanLoading = true;
+      document.getElementById('clan-search-btn').disabled = true;
+      document.getElementById('clan-summary-bar').classList.add('hidden');
+      document.getElementById('onslaught-table-wrap').classList.add('hidden');
+
+      try {
+        setOnslaughtProgress(10, `Поиск клана [${tag}]...`);
+        const sResp = await fetch(`${workerUrl}/?action=search&tag=${encodeURIComponent(tag)}`);
+        if (!sResp.ok) throw new Error('Ошибка поиска клана (HTTP ' + sResp.status + ')');
+        const clans = await sResp.json();
+        const match = Array.isArray(clans)
+          ? (clans.find(c => (c.tag || '').toUpperCase() === tag) || clans[0])
+          : null;
+
+        if (!match || !match.clan_id) {
+          throw new Error(`Клан [${tag}] не найден.`);
+        }
+
+        setOnslaughtProgress(25, `Загрузка состава [${match.tag}]...`);
+        const cResp = await fetch(`${workerUrl}/?action=clan&clan_id=${match.clan_id}`);
+        if (!cResp.ok) throw new Error('Ошибка загрузки состава клана');
+        const cData = await cResp.json();
+        const clanInfo = Array.isArray(cData) ? cData[0] : cData;
+        const members = (clanInfo && Array.isArray(clanInfo.members)) ? clanInfo.members : [];
+
+        if (members.length === 0) {
+          throw new Error(`В клане [${match.tag}] не найдено игроков.`);
+        }
+
+        const rowsMap = {};
+        const ids = [];
+        members.forEach(m => {
+          const aid = m.account_id || m.id;
+          const aname = m.account_name || m.name || ('ID ' + aid);
+          if (aid) {
+            ids.push(String(aid));
+            rowsMap[String(aid)] = { id: aid, name: aname, points: -1, battles: 0, p1: null, rank: 0 };
+          }
+        });
+
+        const chunkSize = 25;
+        let done = 0;
+        for (let i = 0; i < ids.length; i += chunkSize) {
+          const chunk = ids.slice(i, i + chunkSize);
+          const pct = Math.min(95, 25 + Math.round(((i + chunk.length) / ids.length) * 70));
+          setOnslaughtProgress(pct, `Загрузка Натиска: ${Math.min(i + chunk.length, ids.length)} из ${ids.length}...`);
+
+          const oResp = await fetch(`${workerUrl}/?action=onslaught&ids=${chunk.join(',')}`);
+          if (oResp.ok) {
+            const batch = await oResp.json();
+            Object.keys(batch || {}).forEach(aid => {
+              const d = batch[aid];
+              if (d && typeof d === 'object' && rowsMap[aid]) {
+                const p2 = d.p2 !== undefined && d.p2 !== null ? parseInt(d.p2, 10) : -1;
+                const p3 = d.p3 !== undefined && d.p3 !== null ? parseInt(d.p3, 10) : (parseInt(d.battles_count, 10) || 0);
+                rowsMap[aid].points = isNaN(p2) ? -1 : p2;
+                rowsMap[aid].battles = isNaN(p3) ? 0 : p3;
+                rowsMap[aid].p1 = d.p1 || null;
+                rowsMap[aid].rank = parseInt(d.rank, 10) || 0;
+              }
+            });
+          }
+          done += chunk.length;
+        }
+
+        clanRows = Object.values(rowsMap);
+        const rankedCount = clanRows.filter(r => r.points >= 0).length;
+
+        document.getElementById('clan-badge-title').textContent = `[${match.tag}] ${match.name || ''}`;
+        document.getElementById('clan-members-count').textContent = clanRows.length;
+        document.getElementById('clan-ranked-count').textContent = rankedCount;
+        document.getElementById('clan-summary-bar').classList.remove('hidden');
+        document.getElementById('onslaught-table-wrap').classList.remove('hidden');
+        document.getElementById('onslaught-progress-wrap').classList.add('hidden');
+        renderClanTable();
+      } catch (err) {
+        document.getElementById('onslaught-progress-wrap').classList.add('hidden');
+        errBox.textContent = err.message || 'Не удалось загрузить данные.';
+        errBox.classList.remove('hidden');
+      } finally {
+        isClanLoading = false;
+        document.getElementById('clan-search-btn').disabled = false;
+      }
+    }
+
+    document.getElementById('tab-mods-btn').addEventListener('click', () => switchTab('mods'));
+    document.getElementById('tab-onslaught-btn').addEventListener('click', () => switchTab('onslaught'));
+
+    document.getElementById('clan-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadClanOnslaught(document.getElementById('clan-tag-input').value);
+    });
+
+    document.getElementById('only-ranked-cb').addEventListener('change', renderClanTable);
+
+    document.getElementById('toggle-worker-btn').addEventListener('click', () => {
+      const box = document.getElementById('worker-setup-box');
+      box.classList.toggle('hidden');
+      const cur = getWorkerUrl();
+      if (cur) document.getElementById('worker-url-input').value = cur;
+    });
+
+    document.getElementById('save-worker-btn').addEventListener('click', () => {
+      const val = document.getElementById('worker-url-input').value.trim().replace(/\/+$/, '');
+      if (!val || !val.startsWith('https://')) {
+        showToast('Введи корректную ссылку https://...');
+        return;
+      }
+      try { localStorage.setItem('plof_worker_url', val); } catch (e) {}
+      document.getElementById('worker-setup-box').classList.add('hidden');
+      showToast('Адрес прокси сохранён');
+      loadClanOnslaught(document.getElementById('clan-tag-input').value);
+    });
+
+    document.querySelectorAll('#onslaught-table-wrap thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-sort');
+        if (clanSortKey === key) clanSortAsc = !clanSortAsc;
+        else {
+          clanSortKey = key;
+          clanSortAsc = (key === 'name' || key === 'rank');
+        }
+        renderClanTable();
+      });
+    });
 
     initVisitorCounter();
     updateCounters();
