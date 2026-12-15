@@ -59,8 +59,10 @@
       </div>
 
       <nav class="flex items-center gap-1 rounded-xl border border-[#1d2432] bg-[#10151e] p-1 shrink-0">
-        <button id="tab-mods-btn" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition">Моды</button>
-        <button id="tab-onslaught-btn" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition">Натиск клана</button>
+        <button id="tab-mods-btn" type="button" class="rounded-lg bg-amber-500 px-2 sm:px-3 py-1.5 text-xs font-semibold text-slate-950 transition whitespace-nowrap">Моды</button>
+        <button id="tab-onslaught-btn" type="button" class="rounded-lg px-2 sm:px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Натиск</button>
+        <button id="tab-cw-btn" type="button" class="rounded-lg px-2 sm:px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap">ГК / Спринты</button>
+        <button id="tab-tourney-btn" type="button" class="rounded-lg px-2 sm:px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Турниры</button>
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
@@ -222,6 +224,78 @@
             <tbody id="onslaught-tbody" class="divide-y divide-[#181f2c]"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- CW / Sprints Calculator View -->
+    <section id="view-cw" class="hidden space-y-5">
+      <div class="rounded-2xl border border-[#1d2432] bg-[#0e131b] p-5 sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Калькулятор «Победа над лидером»</h1>
+              <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">Ручной расчёт</span>
+            </div>
+            <p class="mt-1 text-sm text-slate-400">
+              Автоподгрузка очков по тегу клана и боевой мод появятся сразу после старта ГК / Спринтов.
+            </p>
+          </div>
+
+          <div class="inline-flex rounded-xl border border-[#222a38] bg-[#090c11] p-1 shrink-0 self-start">
+            <button id="cw-mode-gm" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition">ГК (3%)</button>
+            <button id="cw-mode-sprint" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition">Спринты (2%)</button>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label for="cw-my-pts" class="block text-xs font-medium text-slate-400 mb-1.5">Очки вашего клана</label>
+            <input id="cw-my-pts" type="text" inputmode="numeric" value="12 000" placeholder="0"
+              class="w-full rounded-xl border border-[#263042] bg-[#090c11] px-3.5 py-2.5 text-sm font-semibold text-white focus:border-amber-500 focus:outline-none mono" />
+          </div>
+          <div>
+            <label for="cw-enemy-pts" class="block text-xs font-medium text-slate-400 mb-1.5">Очки клана соперника</label>
+            <input id="cw-enemy-pts" type="text" inputmode="numeric" value="45 000" placeholder="0"
+              class="w-full rounded-xl border border-[#263042] bg-[#090c11] px-3.5 py-2.5 text-sm font-semibold text-white focus:border-amber-500 focus:outline-none mono" />
+          </div>
+          <div>
+            <label id="cw-tech-label" for="cw-tech-pct" class="block text-xs font-medium text-slate-400 mb-1.5">Доп. бонус лаборатории (+% к базе)</label>
+            <div class="flex items-center gap-2">
+              <input id="cw-tech-pct" type="number" min="0" max="50" step="0.5" value="0"
+                class="w-full rounded-xl border border-[#263042] bg-[#090c11] px-3.5 py-2.5 text-sm font-semibold text-white focus:border-amber-500 focus:outline-none mono" />
+              <div id="cw-gm-presets" class="flex items-center gap-1 shrink-0">
+                <button type="button" data-tech="0" class="cw-tech-btn rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-2 text-[11px] font-semibold text-amber-300 mono">+0</button>
+                <button type="button" data-tech="3" class="cw-tech-btn rounded-lg border border-[#263042] bg-[#090c11] px-2 py-2 text-[11px] text-slate-300 hover:border-slate-500 mono">+3</button>
+                <button type="button" data-tech="5" class="cw-tech-btn rounded-lg border border-[#263042] bg-[#090c11] px-2 py-2 text-[11px] text-slate-300 hover:border-slate-500 mono">+5</button>
+                <button type="button" data-tech="7" class="cw-tech-btn rounded-lg border border-[#263042] bg-[#090c11] px-2 py-2 text-[11px] text-slate-300 hover:border-slate-500 mono">+7</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-[#1d2432] bg-[#090c11] p-4">
+            <div class="text-xs text-slate-400">Если побеждаете вы (бонус в вашу копилку)</div>
+            <div id="cw-win-val" class="mt-1 text-2xl font-bold text-emerald-400 mono">+990 очк.</div>
+            <div id="cw-win-note" class="mt-1 text-xs text-slate-500">Разница: 33 000 · итого 3% (3% база + 0% лаб.)</div>
+          </div>
+          <div class="rounded-xl border border-[#1d2432] bg-[#090c11] p-4">
+            <div class="text-xs text-slate-400">Если побеждает соперник (списания у вас нет)</div>
+            <div id="cw-loss-val" class="mt-1 text-2xl font-bold text-slate-400 mono">0 очк.</div>
+            <div id="cw-loss-note" class="mt-1 text-xs text-slate-500">Соперник выше вас — бонус лидера не срабатывает</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Tournaments View -->
+    <section id="view-tourney" class="hidden">
+      <div class="rounded-2xl border border-[#1d2432] bg-[#0e131b] p-6 sm:p-8 text-center">
+        <span class="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">Скоро</span>
+        <h1 class="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-white">Ежедневные турниры</h1>
+        <p class="mx-auto mt-2 max-w-lg text-sm text-slate-400 leading-relaxed">
+          Раздел для турнирных игроков (1×1, 2×2, 3×3, 7×7). Здесь появятся инструменты под ежедневные турниры, а пока можешь забрать готовый турнирный BO-трекер во вкладке «Моды».
+        </p>
       </div>
     </section>
 
@@ -806,7 +880,8 @@
         alreadyCountedToday = localStorage.getItem('plof_visit_day') === dayStr;
       } catch (e) {}
 
-      const action = alreadyCountedToday ? 'get' : 'hit';
+      const isLiveSite = window.location.hostname === 'iniova.github.io';
+      const action = (isLiveSite && !alreadyCountedToday) ? 'hit' : 'get';
       try {
         const [dayResp, totalResp] = await Promise.all([
           fetch(`https://abacus.jasoncameron.dev/${action}/${ns}/${dayKey}`),
@@ -826,7 +901,7 @@
             document.getElementById('visits-total-m').textContent = t.value;
           }
         }
-        if (!alreadyCountedToday && (dayResp.ok || totalResp.ok)) {
+        if (isLiveSite && !alreadyCountedToday && (dayResp.ok || totalResp.ok)) {
           try {
             localStorage.setItem('plof_visit_day', dayStr);
           } catch (e) {}
@@ -865,24 +940,43 @@
     function switchTab(tab) {
       const viewMods = document.getElementById('view-mods');
       const viewOnslaught = document.getElementById('view-onslaught');
+      const viewCw = document.getElementById('view-cw');
+      const viewTourney = document.getElementById('view-tourney');
       const btnMods = document.getElementById('tab-mods-btn');
       const btnOnslaught = document.getElementById('tab-onslaught-btn');
+      const btnCw = document.getElementById('tab-cw-btn');
+      const btnTourney = document.getElementById('tab-tourney-btn');
+
+      const activeCls = 'rounded-lg bg-amber-500 px-2 sm:px-3 py-1.5 text-xs font-semibold text-slate-950 transition whitespace-nowrap';
+      const idleCls = 'rounded-lg px-2 sm:px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap';
+
+      viewMods.classList.add('hidden');
+      viewOnslaught.classList.add('hidden');
+      viewCw.classList.add('hidden');
+      viewTourney.classList.add('hidden');
+      btnMods.className = idleCls;
+      btnOnslaught.className = idleCls;
+      btnCw.className = idleCls;
+      btnTourney.className = idleCls;
 
       if (tab === 'onslaught') {
-        viewMods.classList.add('hidden');
         viewOnslaught.classList.remove('hidden');
-        btnOnslaught.className = 'rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition';
-        btnMods.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition';
+        btnOnslaught.className = activeCls;
         if (!getWorkerUrl()) {
           document.getElementById('worker-setup-box').classList.remove('hidden');
         } else if (clanRows.length === 0 && !isClanLoading) {
           loadClanOnslaught(document.getElementById('clan-tag-input').value);
         }
+      } else if (tab === 'cw') {
+        viewCw.classList.remove('hidden');
+        btnCw.className = activeCls;
+        calcCwPoints();
+      } else if (tab === 'tourney') {
+        viewTourney.classList.remove('hidden');
+        btnTourney.className = activeCls;
       } else {
-        viewOnslaught.classList.add('hidden');
         viewMods.classList.remove('hidden');
-        btnMods.className = 'rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition';
-        btnOnslaught.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition';
+        btnMods.className = activeCls;
       }
     }
 
@@ -1106,8 +1200,100 @@
       }
     }
 
+    let cwBasePct = 3;
+    function parseSpacedNum(str) {
+      const digits = String(str || '').replace(/\D+/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+    function formatSpacedInput(el) {
+      const digits = el.value.replace(/\D+/g, '');
+      if (!digits) {
+        el.value = '';
+        return;
+      }
+      el.value = parseInt(digits, 10).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+    }
+    function calcCwPoints() {
+      const myPts = parseSpacedNum(document.getElementById('cw-my-pts').value);
+      const enemyPts = parseSpacedNum(document.getElementById('cw-enemy-pts').value);
+      const techPct = Math.max(0, parseFloat(document.getElementById('cw-tech-pct').value) || 0);
+      const diff = Math.abs(enemyPts - myPts);
+      const totalPct = cwBasePct + techPct;
+
+      const winEl = document.getElementById('cw-win-val');
+      const winNote = document.getElementById('cw-win-note');
+      const lossEl = document.getElementById('cw-loss-val');
+      const lossNote = document.getElementById('cw-loss-note');
+
+      if (enemyPts > myPts) {
+        const gain = Math.round(diff * (totalPct / 100));
+        winEl.textContent = '+' + gain.toLocaleString('ru-RU') + ' очк.';
+        winEl.className = 'mt-1 text-2xl font-bold text-emerald-400 mono';
+        winNote.textContent = `Разница: ${diff.toLocaleString('ru-RU')} · итого ${totalPct}% (${cwBasePct}% база + ${techPct}% лаб.)`;
+
+        lossEl.textContent = '0 очк.';
+        lossEl.className = 'mt-1 text-2xl font-bold text-slate-400 mono';
+        lossNote.textContent = 'Соперник выше вас — списания нет, бонус лидера не срабатывает';
+      } else if (myPts > enemyPts) {
+        const enemyMin = Math.round(diff * (cwBasePct / 100));
+        const enemyMax = Math.round(diff * ((cwBasePct + 7) / 100));
+        winEl.textContent = '0 очк.';
+        winEl.className = 'mt-1 text-2xl font-bold text-slate-400 mono';
+        winNote.textContent = 'Вы выше соперника — бонус лидера не срабатывает (только обычные очки)';
+
+        lossEl.textContent = '0 очк. у вас';
+        lossEl.className = 'mt-1 text-2xl font-bold text-amber-300 mono';
+        lossNote.textContent = `У вас не спишут, но враг получит в копилку от +${enemyMin.toLocaleString('ru-RU')} (${cwBasePct}%) до +${enemyMax.toLocaleString('ru-RU')} (${cwBasePct + 7}%)`;
+      } else {
+        winEl.textContent = '0 очк.';
+        winEl.className = 'mt-1 text-2xl font-bold text-slate-400 mono';
+        winNote.textContent = 'Очки кланов равны';
+        lossEl.textContent = '0 очк.';
+        lossEl.className = 'mt-1 text-2xl font-bold text-slate-400 mono';
+        lossNote.textContent = 'Очки кланов равны';
+      }
+    }
+
     document.getElementById('tab-mods-btn').addEventListener('click', () => switchTab('mods'));
     document.getElementById('tab-onslaught-btn').addEventListener('click', () => switchTab('onslaught'));
+    document.getElementById('tab-cw-btn').addEventListener('click', () => switchTab('cw'));
+    document.getElementById('tab-tourney-btn').addEventListener('click', () => switchTab('tourney'));
+
+    document.getElementById('cw-mode-gm').addEventListener('click', () => {
+      cwBasePct = 3;
+      document.getElementById('cw-mode-gm').className = 'rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition';
+      document.getElementById('cw-mode-sprint').className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition';
+      document.getElementById('cw-tech-label').textContent = 'Доп. бонус лаборатории (+% к базе)';
+      document.getElementById('cw-gm-presets').classList.remove('hidden');
+      calcCwPoints();
+    });
+    document.getElementById('cw-mode-sprint').addEventListener('click', () => {
+      cwBasePct = 2;
+      document.getElementById('cw-mode-sprint').className = 'rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition';
+      document.getElementById('cw-mode-gm').className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition';
+      document.getElementById('cw-tech-label').textContent = 'Доп. бонус (% по регламенту)';
+      document.getElementById('cw-gm-presets').classList.add('hidden');
+      calcCwPoints();
+    });
+    ['cw-my-pts', 'cw-enemy-pts'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        formatSpacedInput(e.target);
+        calcCwPoints();
+      });
+    });
+    document.getElementById('cw-tech-pct').addEventListener('input', calcCwPoints);
+    document.querySelectorAll('.cw-tech-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-tech');
+        document.getElementById('cw-tech-pct').value = val;
+        document.querySelectorAll('.cw-tech-btn').forEach(b => {
+          b.className = b === btn
+            ? 'cw-tech-btn rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-2 text-[11px] font-semibold text-amber-300 mono'
+            : 'cw-tech-btn rounded-lg border border-[#263042] bg-[#090c11] px-2 py-2 text-[11px] text-slate-300 hover:border-slate-500 mono';
+        });
+        calcCwPoints();
+      });
+    });
 
     document.getElementById('clan-search-form').addEventListener('submit', (e) => {
       e.preventDefault();
