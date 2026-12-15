@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLOF ModPack — Мир танков 1.47.0.0</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0e14;
+      color: #e6edf3;
+    }
+    .glass-card {
+      background: #131822;
+      border: 1px solid #222a38;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .glass-card:hover {
+      border-color: #364359;
+    }
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-lg border border-emerald-500/30 bg-[#131822] px-4 py-2.5 text-sm text-emerald-300 shadow-xl">
+    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-text">Скопировано</span>
+  </div>
+
+  <!-- Download / Hosting Info Modal -->
+  <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-[#2a3447] bg-[#131822] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-block rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-400 border border-amber-500/20">Релиз ещё не привязан</span>
+          <h3 class="mt-2 text-lg font-semibold text-white">Как подключить кнопку скачивания</h3>
+        </div>
+        <button id="close-modal-btn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Закрыть">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm text-slate-300 leading-relaxed">
+        <p>Сейчас кнопка ждёт прямую ссылку на установщик <code class="mono text-amber-300">PLOF_ModPack_1.47.0.0.exe</code> (или <code class="mono text-amber-300">.zip</code>).</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+          <li>Соберём единый <code class="mono text-slate-200">.exe</code> установщик через Inno Setup.</li>
+          <li>Загрузи <code class="mono text-slate-200">.exe</code> в <strong>GitHub Releases</strong> своего репозитория (бесплатно и без рекламы).</li>
+          <li>Вставь ссылку в переменную <code class="mono text-amber-300">DOWNLOAD_URL</code> в начале скрипта в этом <code class="mono text-slate-200">index.html</code>.</li>
+        </ol>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button id="modal-ok-btn" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-[#1c2331] bg-[#0b0e14]/90 backdrop-blur sticky top-0 z-30">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-sm">
+          P
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-white tracking-tight">PLOF ModPack</span>
+            <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-300 mono">1.47.0.0</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Мир танков · Сборка от INlova</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <a href="#mods" class="rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-800/60 transition">Моды</a>
+        <a href="#install" class="rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-800/60 transition">Установка</a>
+        <button id="header-download-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Скачать</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+
+    <!-- Hero -->
+    <section class="mb-10">
+      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 mb-4">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        100% Fair Play · без запрещённых функций
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">
+        Лёгкий пак модов без лишнего мусора
+      </h1>
+      <p class="mt-3 max-w-2xl text-sm sm:text-base text-slate-400 leading-relaxed">
+        Только нужные инструменты для турниров, Натиска и комфортной игры: рейтинг Comp7, трекер серий BO3/BO5, безлимитный тихий ЧС и мониторинг лагов. Без просадок FPS и тяжёлых библиотек.
+      </p>
+
+      <!-- Quick Stats + Main CTA -->
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <button id="hero-download-btn" class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/10 hover:bg-amber-400 transition">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Скачать установщик (.exe)</span>
+        </button>
+        <a href="#mods" class="inline-flex items-center gap-2 rounded-xl border border-[#2a3447] bg-[#131822] px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500 transition">
+          <span>Что внутри и как работает</span>
+        </a>
+      </div>
+
+      <!-- Summary strip -->
+      <div class="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-[#1e2636] bg-[#111620] p-3.5">
+          <div class="text-xs text-slate-400">Всего модов</div>
+          <div id="stat-total" class="mt-1 text-xl font-bold text-white">6</div>
+        </div>
+        <div class="rounded-xl border border-[#1e2636] bg-[#111620] p-3.5">
+          <div class="text-xs text-slate-400">Готовы к игре</div>
+          <div id="stat-ready" class="mt-1 text-xl font-bold text-emerald-400">2</div>
+        </div>
+        <div class="rounded-xl border border-[#1e2636] bg-[#111620] p-3.5">
+          <div class="text-xs text-slate-400">На проверке</div>
+          <div id="stat-testing" class="mt-1 text-xl font-bold text-amber-400">3</div>
+        </div>
+        <div class="rounded-xl border border-[#1e2636] bg-[#111620] p-3.5">
+          <div class="text-xs text-slate-400">Версия клиента</div>
+          <div class="mt-1 text-xl font-bold text-slate-200 mono">1.47.0.0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mods Section -->
+    <section id="mods" class="mb-12 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-xl font-semibold text-white">Состав модпака и управление</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Краткая шпаргалка по каждому моду: что делает, какие кнопки нажимать и текущий статус.</p>
+        </div>
+
+        <!-- Search -->
+        <div class="relative w-full sm:w-64">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <input id="search-input" type="text" placeholder="Поиск мода или клавиши..." class="w-full rounded-lg border border-[#222a38] bg-[#131822] py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-500 focus:border-amber-500/60 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div id="filter-tabs" class="flex flex-wrap gap-2 mb-5">
+        <button data-filter="all" class="filter-btn rounded-lg px-3 py-1.5 text-xs font-medium bg-amber-500 text-slate-950">Все</button>
+        <button data-filter="ready" class="filter-btn rounded-lg px-3 py-1.5 text-xs font-medium bg-[#131822] text-slate-300 border border-[#222a38] hover:border-slate-500">Проверены</button>
+        <button data-filter="testing" class="filter-btn rounded-lg px-3 py-1.5 text-xs font-medium bg-[#131822] text-slate-300 border border-[#222a38] hover:border-slate-500">Ждут теста</button>
+        <button data-filter="paused" class="filter-btn rounded-lg px-3 py-1.5 text-xs font-medium bg-[#131822] text-slate-300 border border-[#222a38] hover:border-slate-500">На паузе</button>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="mods-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden rounded-xl border border-dashed border-[#2a3447] p-8 text-center text-sm text-slate-400">
+        Ничего не найдено по этому запросу. Попробуй сбросить фильтр.
+      </div>
+    </section>
+
+    <!-- Hotkeys Cheat Sheet -->
+    <section class="mb-12 rounded-2xl border border-[#222a38] bg-[#111620] p-5 sm:p-6">
+      <h2 class="text-base sm:text-lg font-semibold text-white mb-4">Быстрая памятка по кнопкам</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div class="flex items-center justify-between rounded-xl border border-[#1e2636] bg-[#161c28] px-4 py-3">
+          <div>
+            <div class="font-medium text-slate-200">Рейтинг Натиска в чат</div>
+            <div class="text-xs text-slate-400">mod_onslaught_stats</div>
+          </div>
+          <span class="kbd">F9</span>
+        </div>
+        <div class="flex items-center justify-between rounded-xl border border-[#1e2636] bg-[#161c28] px-4 py-3">
+          <div>
+            <div class="font-medium text-slate-200">Счётчик урона / серии BO</div>
+            <div class="text-xs text-slate-400">mod_bo_tracker</div>
+          </div>
+          <span class="kbd">F10</span>
+        </div>
+        <div class="flex items-center justify-between rounded-xl border border-[#1e2636] bg-[#161c28] px-4 py-3">
+          <div>
+            <div class="font-medium text-slate-200">Сброс серии BO в ангаре</div>
+            <div class="text-xs text-slate-400">mod_bo_tracker</div>
+          </div>
+          <span class="kbd">Shift + F10</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation Section -->
+    <section id="install" class="mb-10 scroll-mt-20">
+      <h2 class="text-xl font-semibold text-white mb-4">Установка и обновление</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-card rounded-xl p-5">
+          <div class="flex items-center gap-2.5 text-amber-400 font-semibold text-sm mb-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/15 text-xs">1</span>
+            Через установщик (.exe) — для всех
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Скачай один файл <code class="mono text-slate-200">PLOF_ModPack_1.47.0.0.exe</code>, запусти и выбери галочками нужные моды. Установщик сам найдёт папку с игрой и скопирует всё куда надо — без Python и командной строки.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-xl p-5">
+          <div class="flex items-center gap-2.5 text-slate-200 font-semibold text-sm mb-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-xs text-slate-300">2</span>
+            Папка модов в клиенте
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed mb-3">
+            Все скомпилированные <code class="mono text-slate-200">.pyc</code> файлы ставятся сюда:
+          </p>
+          <div class="flex items-center justify-between gap-2 rounded-lg border border-[#222a38] bg-[#0b0e14] px-3 py-2">
+            <code id="mods-path" class="mono text-xs text-amber-300 truncate">D:\Games\Mir_Tankov_RU\Tanki\res_mods\1.47.0.0\scripts\client\gui\mods\</code>
+            <button id="copy-path-btn" class="shrink-0 rounded bg-slate-800 px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700 transition">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#1c2331] py-6 text-center text-xs text-slate-500">
+    PLOF ModPack · Мир танков 1.47.0.0 · Сделано без лишнего софта и рекламы
+  </footer>
+
+  <script>
+    // Вставь сюда прямую ссылку на .exe с GitHub Releases, когда соберём установщик:
+    const DOWNLOAD_URL = '';
+
+    const MODS = [
+      {
+        id: 'onslaught_stats',
+        name: 'Рейтинг Натиска (Comp7)',
+        file: 'mod_onslaught_stats.pyc',
+        version: 'v1.2.4',
+        status: 'ready',
+        statusLabel: 'Проверен',
+        hotkeys: ['Авто', 'F9'],
+        short: 'Показывает очки и число боёв игроков в Натиске прямо рядом с ником.',
+        howItWorks: 'При первом засвете игрока подгружает рейтинг с клиентского шлюза Мир танков и дописывает [очки|бои] к нику. По нажатию F9 выводит общую сводку в боевой чат. Мерцание иконок исправлено.',
+        tech: 'Lesta Comp7 Gateway (gzip JSON) · без API-ключа'
+      },
+      {
+        id: 'hide_badges',
+        name: 'Скрытие нашивок в бою',
+        file: 'mod_hide_badges.pyc',
+        version: 'v0.1.0',
+        status: 'ready',
+        statusLabel: 'Проверен',
+        hotkeys: ['Авто'],
+        short: 'Убирает все нашивки перед никами игроков в ушах и по Tab.',
+        howItWorks: 'Работает полностью автоматически сразу после входа в бой, никаких кнопок нажимать не нужно. Интерфейс в бою становится чище.',
+        tech: 'Перехват VehicleArenaInfoVO (badges)'
+      },
+      {
+        id: 'bo_tracker',
+        name: 'Турнирный BO-трекер',
+        file: 'mod_bo_tracker.pyc',
+        version: 'v1.2.0',
+        status: 'testing',
+        statusLabel: 'Ждёт теста в турнире',
+        hotkeys: ['F10', 'Shift + F10'],
+        short: 'Считает счёт серии BO3/BO5 и живой урон команды в BO1.',
+        howItWorks: 'В бою по F10 показывает текущую сводку и разницу по командному урону. В ангаре Shift+F10 сбрасывает накопленную серию. Требуется финальная проверка итога 0:1 в BO3.',
+        tech: 'InputHandler + локальное сохранение серии'
+      },
+      {
+        id: 'net_monitor',
+        name: 'Мониторинг сети (Джиттер и лаги)',
+        file: 'mod_net_monitor.pyc',
+        version: 'v1.0.3',
+        status: 'testing',
+        statusLabel: 'Почти готов (проверка X=265)',
+        hotkeys: ['Авто'],
+        short: 'Рисует стабильность пинга (±мс) и счётчик лагов рядом с Ping.',
+        howItWorks: 'Показывает разброс пинга за последние 10 секунд, число пролагов и процент времени в лагах: «Лаги: N (P%)». Выводится в левом верхнем углу (X=265, Y=16).',
+        tech: 'DebugPanel.updateDebugInfo + updateReplayDebugInfo'
+      },
+      {
+        id: 'blacklist',
+        name: 'Безлимитный тихий ЧС',
+        file: 'mod_blacklist.pyc',
+        version: 'v2.1.0',
+        status: 'testing',
+        statusLabel: 'Собран, ждёт теста',
+        hotkeys: ['ПКМ по нику'],
+        short: 'Обходит лимит в 1000 человек в чёрном списке (хватает на 100к+).',
+        howItWorks: 'Добавляй и удаляй через обычное меню ПКМ по нику союзника или противника. Работает как штатный ЧС (скрывает ЛС в ангаре, приглашения и боевой чат), но без уведомлений и лимитов.',
+        tech: 'База: mods/configs/unlimited_bl.json · O(1) set'
+      },
+      {
+        id: 'hangar_fps',
+        name: 'Лимит FPS в ангаре',
+        file: 'mod_hangar_fps.pyc',
+        version: 'v1.2.1',
+        status: 'paused',
+        statusLabel: 'На паузе',
+        hotkeys: ['Авто'],
+        short: 'Попытка ограничить FPS ангара под герцовку монитора.',
+        howItWorks: 'Сейчас заморожен: через g_monitorSettings и engine_config.xml на 60 Гц мониторе держится стандартные 59–60 FPS. Включать в финальный пак по желанию.',
+        tech: 'g_monitorSettings + ResMgr (без _ctypes)'
+      }
+    ];
+
+    let activeFilter = 'all';
+    let searchQuery = '';
+    const expandedIds = new Set();
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = text;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    function handleDownload() {
+      if (DOWNLOAD_URL && DOWNLOAD_URL.trim().length > 0) {
+        window.open(DOWNLOAD_URL, '_blank', 'noopener');
+      } else {
+        const modal = document.getElementById('download-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('download-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'ready') return 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25';
+      if (status === 'testing') return 'bg-amber-500/10 text-amber-300 border-amber-500/25';
+      return 'bg-slate-700/40 text-slate-400 border-slate-600/40';
+    }
+
+    function renderMods() {
+      const grid = document.getElementById('mods-grid');
+      const empty = document.getElementById('empty-state');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = MODS.filter(m => {
+        const matchFilter = activeFilter === 'all' || m.status === activeFilter;
+        const matchQuery = !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.file.toLowerCase().includes(q) ||
+          m.short.toLowerCase().includes(q) ||
+          m.howItWorks.toLowerCase().includes(q) ||
+          m.hotkeys.some(k => k.toLowerCase().includes(q));
+        return matchFilter && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(m => {
+        const isOpen = expandedIds.has(m.id);
+        return `
+          <article class="glass-card rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base font-semibold text-white">${m.name}</h3>
+                    <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-300 mono">${m.version}</span>
+                  </div>
+                  <div class="mt-1 text-xs text-slate-500 mono">${m.file}</div>
+                </div>
+                <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${getStatusBadgeClass(m.status)}">
+                  ${m.statusLabel}
+                </span>
+              </div>
+
+              <p class="mt-3 text-sm text-slate-300 leading-relaxed">${m.short}</p>
+
+              <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                ${m.hotkeys.map(k => `<span class="kbd">${k}</span>`).join('')}
+              </div>
+
+              ${isOpen ? `
+                <div class="mt-4 rounded-lg border border-[#222a38] bg-[#0b0e14] p-3.5 text-xs text-slate-300 leading-relaxed space-y-2">
+                  <p><strong class="text-slate-200">Как работает:</strong> ${m.howItWorks}</p>
+                  <p class="text-slate-500 mono">${m.tech}</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[#1e2636] flex items-center justify-between">
+              <button data-toggle="${m.id}" class="text-xs font-medium text-amber-400 hover:text-amber-300 transition">
+                ${isOpen ? 'Скрыть подробности' : 'Как работает →'}
+              </button>
+              <button data-copy-file="${m.file}" class="text-xs text-slate-400 hover:text-slate-200 transition mono">
+                Копировать имя
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-filter') === activeFilter;
+        if (isCurrent) {
+          btn.className = 'filter-btn rounded-lg px-3 py-1.5 text-xs font-medium bg-amber-500 text-slate-950 transition';
+        } else {
+          btn.className = 'filter-btn rounded-lg px-3 py-1.5 text-xs font-medium bg-[#131822] text-slate-300 border border-[#222a38] hover:border-slate-500 transition';
+        }
+      });
+    }
+
+    // Event bindings
+    document.getElementById('filter-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      activeFilter = btn.getAttribute('data-filter');
+      updateFilterButtons();
+      renderMods();
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderMods();
+    });
+
+    document.getElementById('mods-grid').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle]');
+      if (toggleBtn) {
+        const id = toggleBtn.getAttribute('data-toggle');
+        if (expandedIds.has(id)) expandedIds.delete(id);
+        else expandedIds.add(id);
+        renderMods();
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-copy-file]');
+      if (copyBtn) {
+        const fname = copyBtn.getAttribute('data-copy-file');
+        copyText(fname, `Скопировано: ${fname}`);
+      }
+    });
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (err) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('copy-path-btn').addEventListener('click', () => {
+      const path = document.getElementById('mods-path').textContent;
+      copyText(path, 'Путь к папке модов скопирован');
+    });
+
+    document.getElementById('header-download-btn').addEventListener('click', handleDownload);
+    document.getElementById('hero-download-btn').addEventListener('click', handleDownload);
+    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-ok-btn').addEventListener('click', closeModal);
+    document.getElementById('download-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'download-modal') closeModal();
+    });
+
+    // Update summary counters dynamically
+    document.getElementById('stat-total').textContent = MODS.length;
+    document.getElementById('stat-ready').textContent = MODS.filter(m => m.status === 'ready').length;
+    document.getElementById('stat-testing').textContent = MODS.filter(m => m.status === 'testing').length;
+
+    renderMods();
+  </script>
+</body>
+</html>
