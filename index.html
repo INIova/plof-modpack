@@ -873,11 +873,11 @@
       const dayStr = now.getFullYear() + '-' +
         String(now.getMonth() + 1).padStart(2, '0') + '-' +
         String(now.getDate()).padStart(2, '0');
-      const dayKey = 'day-' + dayStr;
+      const dayKey = 'day2-' + dayStr;
 
       let alreadyCountedToday = false;
       try {
-        alreadyCountedToday = localStorage.getItem('plof_visit_day') === dayStr;
+        alreadyCountedToday = localStorage.getItem('plof_visit_day_v2') === dayStr;
       } catch (e) {}
 
       const isLiveSite = window.location.hostname === 'iniova.github.io';
@@ -885,7 +885,7 @@
       try {
         const [dayResp, totalResp] = await Promise.all([
           fetch(`https://abacus.jasoncameron.dev/${action}/${ns}/${dayKey}`),
-          fetch(`https://abacus.jasoncameron.dev/${action}/${ns}/total`)
+          fetch(`https://abacus.jasoncameron.dev/${action}/${ns}/total-v2`)
         ]);
         if (dayResp.ok) {
           const d = await dayResp.json();
@@ -903,7 +903,7 @@
         }
         if (isLiveSite && !alreadyCountedToday && (dayResp.ok || totalResp.ok)) {
           try {
-            localStorage.setItem('plof_visit_day', dayStr);
+            localStorage.setItem('plof_visit_day_v2', dayStr);
           } catch (e) {}
         }
       } catch (e) {
