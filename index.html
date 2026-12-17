@@ -335,13 +335,40 @@
     </section>
 
     <!-- Daily Tournaments View -->
-    <section id="view-tourney" class="hidden">
-      <div class="rounded-2xl border border-[#1d2432] bg-[#0e131b] p-6 sm:p-8 text-center">
-        <span class="inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">Скоро</span>
-        <h1 class="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-white">Ежедневные турниры</h1>
-        <p class="mx-auto mt-2 max-w-lg text-sm text-slate-400 leading-relaxed">
-          Раздел для турнирных игроков (1×1, 2×2, 3×3, 7×7). Здесь появятся инструменты под ежедневные турниры, а пока можешь забрать готовый турнирный BO-трекер во вкладке «Моды».
-        </p>
+    <section id="view-tourney" class="hidden space-y-5">
+      <div class="rounded-2xl border border-[#1d2432] bg-[#0e131b] p-5 sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Ежедневные турниры
+            </h1>
+            <p class="mt-1 text-sm text-slate-400">
+              Актуальное расписание (время по МСК) и победители (1–2–3 места) с портала <a href="https://tanki.su/ru/tournaments/" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:text-amber-200 underline decoration-amber-500/40 underline-offset-2 transition">Мира танков</a>.
+            </p>
+          </div>
+          <button id="tourney-refresh-btn" type="button"
+            class="shrink-0 rounded-xl border border-[#263042] bg-[#090c11] px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-300 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Обновить
+          </button>
+        </div>
+        <div id="tourney-error" class="hidden mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300"></div>
+        <div id="tourney-loading" class="hidden mt-4 text-xs text-slate-400">Загрузка расписания и результатов...</div>
+      </div>
+
+      <div id="tourney-upcoming-wrap" class="hidden space-y-3">
+        <h2 class="text-base font-bold text-white px-1">Актуальное расписание</h2>
+        <div id="tourney-upcoming-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+      </div>
+
+      <div id="tourney-finished-wrap" class="hidden space-y-3">
+        <h2 class="text-base font-bold text-white px-1">Победители последних турниров</h2>
+        <div id="tourney-finished-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+        <div id="tourney-more-wrap" class="hidden pt-1 text-center">
+          <button id="tourney-more-btn" type="button"
+            class="rounded-xl border border-[#263042] bg-[#10151e] px-6 py-2.5 text-sm font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-300 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Показать ещё
+          </button>
+        </div>
       </div>
     </section>
 
@@ -554,6 +581,7 @@
           </div>
           <ul class="mt-2 space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4">
             <li>Убрана дублирующая кнопка «Установить» в шапке и настройка «Прокси» во вкладке «Натиск».</li>
+            <li>Во вкладке «Турниры» появилось автоматическое расписание и 1–2–3 места прошедших турниров с портала Лесты.</li>
             <li>Добавлена история обновлений (открывается по клику на версию <span class="mono text-amber-300">1.47.0.0</span>).</li>
           </ul>
         </div>
@@ -1189,6 +1217,7 @@
       } else if (tab === 'tourney') {
         viewTourney.classList.remove('hidden');
         btnTourney.className = activeCls;
+        if (!tourneyLoaded && !tourneyLoading) loadTournaments();
       } else {
         viewMods.classList.remove('hidden');
         btnMods.className = activeCls;
@@ -1726,6 +1755,239 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !changelogModal.classList.contains('hidden')) closeChangelog();
     });
+
+    // --- Auto Daily Tournaments Schedule & Top-3 Winners ---
+    let tourneyLoaded = false;
+    let tourneyLoading = false;
+    let tourneyFinPage = 1;
+    let tourneyFinIds = new Set();
+
+    function escapeHtmlSafe(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtTourneyDate(val) {
+      if (val === null || val === undefined || val === '') return '';
+      let num = (typeof val === 'number') ? val : (/^\d{9,13}(\.\d+)?$/.test(String(val).trim()) ? Number(String(val).trim()) : NaN);
+      const d = !isNaN(num) ? new Date(num < 1e12 ? num * 1000 : num) : new Date(val);
+      if (isNaN(d.getTime())) return String(val).slice(0, 16);
+      return d.toLocaleString('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      }) + ' МСК';
+    }
+
+    function fmtRegLeft(val) {
+      if (val === null || val === undefined || val === '') return null;
+      let num = (typeof val === 'number') ? val : (/^\d{9,13}(\.\d+)?$/.test(String(val).trim()) ? Number(String(val).trim()) : NaN);
+      const ts = !isNaN(num) ? (num < 1e12 ? num * 1000 : num) : new Date(val).getTime();
+      if (isNaN(ts)) return null;
+      const diff = ts - Date.now();
+      if (diff <= 0) return { text: 'Регистрация закрыта', cls: 'text-slate-500' };
+      const totalMin = Math.floor(diff / 60000);
+      const days = Math.floor(totalMin / 1440);
+      const hours = Math.floor((totalMin % 1440) / 60);
+      const mins = totalMin % 60;
+      let span = '';
+      if (days > 0) span = `${days} д ${hours} ч`;
+      else if (hours > 0) span = mins > 0 ? `${hours} ч ${mins} мин` : `${hours} ч`;
+      else span = `${Math.max(1, mins)} мин`;
+      const urgent = diff < 2 * 3600 * 1000;
+      return { text: `Рег. закроется через ${span}`, cls: urgent ? 'text-rose-400 font-medium' : 'text-emerald-400/90' };
+    }
+
+    function fmtPrize(n) {
+      const num = Number(n || 0);
+      if (!num) return '';
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' голды';
+    }
+
+    function renderModeBadge(mode) {
+      const m = String(mode || '').trim();
+      if (!m) return '';
+      const low = m.toLowerCase();
+      let cls = 'bg-slate-500/15 text-slate-300 border-slate-500/30';
+      if (low.includes('встреч')) {
+        cls = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      } else if (low.includes('столкнов')) {
+        cls = 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+      } else if (low.includes('атака') || low.includes('оборон')) {
+        cls = 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+      }
+      return `<span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${cls}">${escapeHtmlSafe(m)}</span>`;
+    }
+
+    async function loadTournaments(opts = {}) {
+      const append = Boolean(opts.append);
+      if (tourneyLoading) return;
+      tourneyLoading = true;
+      const errBox = document.getElementById('tourney-error');
+      const loadBox = document.getElementById('tourney-loading');
+      const btn = document.getElementById('tourney-refresh-btn');
+      const moreBtn = document.getElementById('tourney-more-btn');
+      const moreWrap = document.getElementById('tourney-more-wrap');
+      const upWrap = document.getElementById('tourney-upcoming-wrap');
+      const finWrap = document.getElementById('tourney-finished-wrap');
+
+      errBox.classList.add('hidden');
+      if (!append) loadBox.classList.remove('hidden');
+      btn.disabled = true;
+      if (moreBtn) {
+        moreBtn.disabled = true;
+        if (append) moreBtn.textContent = 'Загрузка...';
+      }
+
+      const targetPage = append ? (tourneyFinPage + 1) : 1;
+      const qs = append
+        ? `?action=tournaments&page=${targetPage}&only_finished=1`
+        : `?action=tournaments&page=1`;
+
+      try {
+        const resp = await fetchWithTimeout(`${getWorkerUrl()}/${qs}`, 18000);
+        if (!resp.ok) throw new Error('Ошибка сервера турниров (HTTP ' + resp.status + ')');
+        const data = await resp.json();
+
+        if (!data || (!Array.isArray(data.upcoming) && !Array.isArray(data.finished))) {
+          throw new Error('Нужно обновить код Cloudflare Worker (добавлен новый маршрут турниров).');
+        }
+
+        const upcoming = data.upcoming || [];
+        const finished = data.finished || [];
+
+        if (!append) {
+        const upGrid = document.getElementById('tourney-upcoming-grid');
+        if (upcoming.length > 0) {
+          upGrid.innerHTML = upcoming.map(t => {
+            const prizeLabel = t.prize_text || (t.prize ? fmtPrize(t.prize) : '');
+            const fmtNorm = t.format ? t.format.replace('x', '×') : '';
+            const tierNorm = t.tier ? `${t.tier} ур.` : '';
+            const titleStr = String(t.title || '');
+            const metaParts = [];
+            if (fmtNorm && !titleStr.includes(fmtNorm) && !titleStr.includes(t.format)) metaParts.push(fmtNorm);
+            if (tierNorm && !titleStr.includes(t.tier)) metaParts.push(tierNorm);
+            const meta = metaParts.join(' · ');
+            const modeBadge = renderModeBadge(t.mode);
+            const dateStr = fmtTourneyDate(t.start_at || t.reg_end_at);
+            return `<div class="flex flex-col justify-between gap-3.5 rounded-2xl border border-[#1d2432] bg-[#10151e] p-5 hover:border-amber-500/35 transition">
+              <div class="flex items-start gap-3.5">
+                ${t.logo ? `<img src="${escapeHtmlSafe(t.logo)}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-xl object-contain bg-[#0b0f16] border border-[#1f2736] p-1" onerror="this.style.display='none'" />` : ''}
+                <div class="min-w-0 flex-1">
+                  <h3 class="text-base font-bold text-white leading-snug">${escapeHtmlSafe(t.title)}</h3>
+                  ${(modeBadge || meta) ? `<div class="mt-1.5 flex flex-wrap items-center gap-2">${modeBadge}${meta ? `<span class="text-xs text-slate-300">${escapeHtmlSafe(meta)}</span>` : ''}</div>` : ''}
+                  ${dateStr ? `<p class="mt-1.5 text-sm font-semibold text-amber-300 mono">${escapeHtmlSafe(dateStr)}</p>` : ''}
+                  ${(() => {
+                    const rl = fmtRegLeft(t.reg_end_at);
+                    return rl ? `<p class="mt-0.5 text-xs font-medium ${rl.cls}">${escapeHtmlSafe(rl.text)}</p>` : '';
+                  })()}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#181f2c]">
+                <div class="min-w-0 text-xs text-slate-300 truncate">
+                  ${prizeLabel ? `<span class="text-amber-300 font-semibold">${escapeHtmlSafe(prizeLabel)}</span>` : (t.teams_count ? `Команд: <strong class="text-white mono">${t.teams_count}</strong>` : 'Регистрация открыта')}
+                </div>
+                <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer"
+                  class="rounded-xl bg-amber-500 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap shrink-0">
+                  Открыть ↗
+                </a>
+              </div>
+            </div>`;
+          }).join('');
+          upWrap.classList.remove('hidden');
+        } else {
+          upWrap.classList.add('hidden');
+        }
+        }
+
+        const finList = document.getElementById('tourney-finished-list');
+        if (finished.length > 0) {
+          const rankBadge = (pos) => {
+            if (pos === 1) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-300 mono">1</span>';
+            if (pos === 2) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-300/15 border border-slate-300/35 text-xs font-bold text-slate-200 mono">2</span>';
+            if (pos === 3) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 border border-orange-400/35 text-xs font-bold text-orange-300 mono">3</span>';
+            return `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center text-xs text-slate-500 mono">${pos}</span>`;
+          };
+          if (!append) {
+            tourneyFinIds = new Set();
+            finList.innerHTML = '';
+          }
+          const newItems = finished.filter(t => {
+            if (!t || tourneyFinIds.has(t.id)) return false;
+            tourneyFinIds.add(t.id);
+            return true;
+          });
+          tourneyFinPage = targetPage;
+          finList.insertAdjacentHTML('beforeend', newItems.map(t => {
+            const top3 = Array.isArray(t.top3) ? t.top3 : [];
+            const prizeLabel = t.prize_text || (t.prize ? fmtPrize(t.prize) : '');
+            const fmtNorm = t.format ? t.format.replace('x', '×') : '';
+            const tierNorm = t.tier ? `${t.tier} ур.` : '';
+            const titleStr = String(t.title || '');
+            const metaParts = [];
+            if (fmtNorm && !titleStr.includes(fmtNorm) && !titleStr.includes(t.format)) metaParts.push(fmtNorm);
+            if (tierNorm && !titleStr.includes(t.tier)) metaParts.push(tierNorm);
+            if (t.teams_count) metaParts.push(`${t.teams_count} ком.`);
+            const ds = fmtTourneyDate(t.start_at);
+            if (ds) metaParts.push(ds);
+            const meta = metaParts.join(' · ');
+            const hasMultiBrackets = top3.some(w => Number(w.position) === 1) && top3.filter(w => Number(w.position) === 1).length > 1;
+            const podiumHtml = top3.length > 0
+              ? top3.map(w => `<div class="flex items-center gap-2.5 text-sm">
+                  ${rankBadge(Number(w.position) || 0)}
+                  <span class="font-semibold text-white truncate">${escapeHtmlSafe(w.owner)}</span>
+                  <span class="text-xs text-slate-400 truncate ml-auto">${escapeHtmlSafe(w.team)}</span>
+                </div>`).join('')
+              : '<div class="text-sm text-slate-500">Победители пока не загружены</div>';
+            return `<div class="rounded-2xl border border-[#1d2432] bg-[#10151e] p-5 flex flex-col gap-3.5">
+              <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#181f2c]">
+                ${t.logo ? `<img src="${escapeHtmlSafe(t.logo)}" alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-xl object-contain bg-[#0b0f16] border border-[#1f2736] p-1" onerror="this.style.display='none'" />` : ''}
+                <div class="min-w-0 flex-1">
+                  <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer" class="text-base font-bold text-white hover:text-amber-300 transition truncate block">${escapeHtmlSafe(t.title)}</a>
+                  ${(t.mode || meta) ? `<div class="mt-1 flex flex-wrap items-center gap-2">${renderModeBadge(t.mode)}${meta ? `<span class="text-xs text-slate-300">${escapeHtmlSafe(meta)}</span>` : ''}</div>` : ''}
+                  ${prizeLabel ? `<p class="mt-0.5 text-xs font-medium text-amber-300">${escapeHtmlSafe(prizeLabel)}${hasMultiBrackets ? ' · 2 сетки' : ''}</p>` : (hasMultiBrackets ? '<p class="mt-0.5 text-xs text-slate-400">2 сетки</p>' : '')}
+                </div>
+                <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-amber-300 text-sm shrink-0 transition" title="Открыть турнир">↗</a>
+              </div>
+              <div class="space-y-2.5">${podiumHtml}</div>
+            </div>`;
+          }).join(''));
+          finWrap.classList.remove('hidden');
+          const hasMore = (data.has_more !== undefined) ? Boolean(data.has_more) : (finished.length >= 6);
+          if (moreWrap) moreWrap.classList.toggle('hidden', !hasMore);
+        } else if (!append) {
+          finWrap.classList.add('hidden');
+          if (moreWrap) moreWrap.classList.add('hidden');
+        } else if (moreWrap) {
+          moreWrap.classList.add('hidden');
+        }
+
+        if (upcoming.length === 0 && finished.length === 0) {
+          errBox.textContent = 'Портал не вернул турниры. Попробуй нажать «Обновить» чуть позже.';
+          errBox.classList.remove('hidden');
+        } else {
+          tourneyLoaded = true;
+        }
+      } catch (err) {
+        const isTimeout = err && err.name === 'AbortError';
+        errBox.textContent = isTimeout
+          ? 'Сервер турниров не ответил вовремя. Попробуй нажать «Обновить» ещё раз.'
+          : (err.message || 'Не удалось загрузить турниры.');
+        errBox.classList.remove('hidden');
+      } finally {
+        tourneyLoading = false;
+        loadBox.classList.add('hidden');
+        btn.disabled = false;
+        if (moreBtn) {
+          moreBtn.disabled = false;
+          moreBtn.textContent = 'Показать ещё';
+        }
+      }
+    }
+
+    document.getElementById('tourney-refresh-btn').addEventListener('click', () => loadTournaments({ append: false }));
+    document.getElementById('tourney-more-btn').addEventListener('click', () => loadTournaments({ append: true }));
 
     initVisitorCounter();
     updateCounters();
