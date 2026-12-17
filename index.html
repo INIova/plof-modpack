@@ -364,14 +364,39 @@
       </div>
 
       <div id="tourney-upcoming-wrap" class="hidden space-y-3">
-        <h2 class="text-base font-bold text-white px-1">Актуальное расписание</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 class="text-base font-bold text-white">Актуальное расписание</h2>
+          <div id="tourney-up-filters" class="flex flex-wrap items-center gap-1">
+            <button type="button" data-ufmt="all" class="t-ufmt-btn rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition">Все</button>
+            <button type="button" data-ufmt="1×1" class="t-ufmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">1×1</button>
+            <button type="button" data-ufmt="2×2" class="t-ufmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">2×2</button>
+            <button type="button" data-ufmt="3×3" class="t-ufmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">3×3</button>
+            <button type="button" data-ufmt="7×7" class="t-ufmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">7×7</button>
+          </div>
+        </div>
         <div id="tourney-upcoming-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
       </div>
 
-      <div id="tourney-finished-wrap" class="hidden space-y-3 !mt-8 pt-7 border-t border-[#232c3d]">
-        <div class="flex items-center gap-2.5 px-1">
+      <div id="tourney-finished-wrap" class="hidden space-y-3 !mt-9 pt-7 border-t border-[#263042]">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 class="text-base font-bold text-white">Победители последних турниров</h2>
-          <span class="rounded-md border border-[#263042] bg-[#10151e] px-2 py-0.5 text-[11px] font-medium text-slate-400">Архив · 1–2–3 места</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="tourney-fin-filters" class="flex flex-wrap items-center gap-1">
+              <button type="button" data-ffmt="all" class="t-ffmt-btn rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition">Все</button>
+              <button type="button" data-ffmt="1×1" class="t-ffmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">1×1</button>
+              <button type="button" data-ffmt="2×2" class="t-ffmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">2×2</button>
+              <button type="button" data-ffmt="3×3" class="t-ffmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">3×3</button>
+              <button type="button" data-ffmt="7×7" class="t-ffmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition">7×7</button>
+            </div>
+            <span class="hidden sm:inline-block h-4 w-px bg-[#263042]"></span>
+            <div id="tourney-fin-tiers" class="flex flex-wrap items-center gap-1">
+              <button type="button" data-ftier="all" class="t-ftier-btn rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition">Все ур.</button>
+              <button type="button" data-ftier="VI" class="t-ftier-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition mono">VI</button>
+              <button type="button" data-ftier="VIII" class="t-ftier-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition mono">VIII</button>
+              <button type="button" data-ftier="IX" class="t-ftier-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition mono">IX</button>
+              <button type="button" data-ftier="X" class="t-ftier-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition mono">X</button>
+            </div>
+          </div>
         </div>
         <div id="tourney-finished-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
         <div id="tourney-more-wrap" class="hidden pt-1 text-center">
@@ -1783,6 +1808,118 @@
     let tourneyLoading = false;
     let tourneyFinPage = 1;
     let tourneyFinIds = new Set();
+    let tourneyUpcomingData = [];
+    let tourneyFinishedData = [];
+    let tourneyUpFilter = 'all';
+    let tourneyFinFilter = 'all';
+    let tourneyFinTier = 'all';
+
+    function normFmt(f) {
+      return String(f || '').replace(/[xх]/gi, '×').trim();
+    }
+
+    function applyTourneyUpcomingFilter() {
+      const upGrid = document.getElementById('tourney-upcoming-grid');
+      if (!upGrid) return;
+      const list = tourneyUpFilter === 'all'
+        ? tourneyUpcomingData
+        : tourneyUpcomingData.filter(t => normFmt(t.format) === tourneyUpFilter);
+      if (!list.length) {
+        upGrid.innerHTML = '<div class="sm:col-span-2 rounded-2xl border border-[#1d2432] bg-[#10151e] px-4 py-6 text-center text-sm text-slate-400">Сейчас нет турниров этого формата.</div>';
+        return;
+      }
+      upGrid.innerHTML = list.map(renderUpcomingCard).join('');
+    }
+
+    function applyTourneyFinishedFilter() {
+      const finList = document.getElementById('tourney-finished-list');
+      if (!finList) return;
+      const list = tourneyFinishedData.filter(t => {
+        const okFmt = (tourneyFinFilter === 'all') || (normFmt(t.format) === tourneyFinFilter);
+        const okTier = (tourneyFinTier === 'all') || (String(t.tier || '').trim() === tourneyFinTier);
+        return okFmt && okTier;
+      });
+      if (!list.length) {
+        finList.innerHTML = '<div class="sm:col-span-2 rounded-2xl border border-[#1d2432] bg-[#10151e] px-4 py-6 text-center text-sm text-slate-400">Среди загруженных турниров с таким фильтром пока нет — нажми «Показать ещё».</div>';
+        return;
+      }
+      finList.innerHTML = list.map(renderFinishedCard).join('');
+    }
+
+    function renderUpcomingCard(t) {
+      const prizeLabel = t.prize_text || (t.prize ? fmtPrize(t.prize) : '');
+      const fmtNorm = normFmt(t.format);
+      const tierNorm = t.tier ? `${t.tier} ур.` : '';
+      const titleStr = String(t.title || '');
+      const metaParts = [];
+      if (fmtNorm && !titleStr.includes(fmtNorm) && !titleStr.includes(t.format)) metaParts.push(fmtNorm);
+      if (tierNorm && !titleStr.includes(t.tier)) metaParts.push(tierNorm);
+      const meta = metaParts.join(' · ');
+      const modeBadge = renderModeBadge(t.mode);
+      const dateStr = fmtTourneyDate(t.start_at || t.reg_end_at);
+      const rl = fmtRegLeft(t.reg_end_at);
+      return `<div class="flex flex-col justify-between gap-3.5 rounded-2xl border border-[#1d2432] bg-[#10151e] p-5 hover:border-amber-500/35 transition">
+        <div class="flex items-start gap-3.5">
+          ${t.logo ? `<img src="${escapeHtmlSafe(t.logo)}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-xl object-contain bg-[#0b0f16] border border-[#1f2736] p-1" onerror="this.style.display='none'" />` : ''}
+          <div class="min-w-0 flex-1">
+            <h3 class="text-base font-bold text-white leading-snug">${escapeHtmlSafe(t.title)}</h3>
+            ${(modeBadge || meta) ? `<div class="mt-1.5 flex flex-wrap items-center gap-2">${modeBadge}${meta ? `<span class="text-xs text-slate-300">${escapeHtmlSafe(meta)}</span>` : ''}</div>` : ''}
+            ${dateStr ? `<p class="mt-1.5 text-sm font-semibold text-amber-300 mono">${escapeHtmlSafe(dateStr)}</p>` : ''}
+            ${rl ? `<p class="mt-0.5 text-xs font-medium ${rl.cls}">${escapeHtmlSafe(rl.text)}</p>` : ''}
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#181f2c]">
+          <div class="min-w-0 text-xs text-slate-300 truncate">
+            ${prizeLabel ? `<span class="text-amber-300 font-semibold">${escapeHtmlSafe(prizeLabel)}</span>` : (t.teams_count ? `Команд: <strong class="text-white mono">${t.teams_count}</strong>` : 'Регистрация открыта')}
+          </div>
+          <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer"
+            class="rounded-xl bg-amber-500 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap shrink-0">
+            Открыть ↗
+          </a>
+        </div>
+      </div>`;
+    }
+
+    function renderFinishedCard(t) {
+      const rankBadge = (pos) => {
+        if (pos === 1) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-300 mono">1</span>';
+        if (pos === 2) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-300/15 border border-slate-300/35 text-xs font-bold text-slate-200 mono">2</span>';
+        if (pos === 3) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 border border-orange-400/35 text-xs font-bold text-orange-300 mono">3</span>';
+        return `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center text-xs text-slate-500 mono">${pos}</span>`;
+      };
+      const top3 = Array.isArray(t.top3) ? t.top3 : [];
+      const prizeLabel = t.prize_text || (t.prize ? fmtPrize(t.prize) : '');
+      const fmtNorm = normFmt(t.format);
+      const tierNorm = t.tier ? `${t.tier} ур.` : '';
+      const titleStr = String(t.title || '');
+      const metaParts = [];
+      if (fmtNorm && !titleStr.includes(fmtNorm) && !titleStr.includes(t.format)) metaParts.push(fmtNorm);
+      if (tierNorm && !titleStr.includes(t.tier)) metaParts.push(tierNorm);
+      if (t.teams_count) metaParts.push(`${t.teams_count} ком.`);
+      const ds = fmtTourneyDate(t.start_at);
+      if (ds) metaParts.push(ds);
+      const meta = metaParts.join(' · ');
+      const hasMultiBrackets = top3.some(w => Number(w.position) === 1) && top3.filter(w => Number(w.position) === 1).length > 1;
+      const podiumHtml = top3.length > 0
+        ? top3.map(w => `<div class="flex items-center gap-2.5 text-sm">
+            ${rankBadge(Number(w.position) || 0)}
+            <span class="font-semibold text-white truncate">${escapeHtmlSafe(w.owner)}</span>
+            <span class="text-xs text-slate-400 truncate ml-auto">${escapeHtmlSafe(w.team)}</span>
+          </div>`).join('')
+        : '<div class="text-sm text-slate-500">Победители пока не загружены</div>';
+      return `<div class="rounded-2xl border border-[#1d2432] bg-[#10151e] p-5 flex flex-col gap-3.5">
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#181f2c]">
+          ${t.logo ? `<img src="${escapeHtmlSafe(t.logo)}" alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-xl object-contain bg-[#0b0f16] border border-[#1f2736] p-1" onerror="this.style.display='none'" />` : ''}
+          <div class="min-w-0 flex-1">
+            <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer" class="text-base font-bold text-white hover:text-amber-300 transition truncate block">${escapeHtmlSafe(t.title)}</a>
+            ${(t.mode || meta) ? `<div class="mt-1 flex flex-wrap items-center gap-2">${renderModeBadge(t.mode)}${meta ? `<span class="text-xs text-slate-300">${escapeHtmlSafe(meta)}</span>` : ''}</div>` : ''}
+            ${prizeLabel ? `<p class="mt-0.5 text-xs font-medium text-amber-300">${escapeHtmlSafe(prizeLabel)}${hasMultiBrackets ? ' · 2 сетки' : ''}</p>` : (hasMultiBrackets ? '<p class="mt-0.5 text-xs text-slate-400">2 сетки</p>' : '')}
+          </div>
+          <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-amber-300 text-sm shrink-0 transition" title="Открыть турнир">↗</a>
+        </div>
+        <div class="space-y-2.5">${podiumHtml}</div>
+      </div>`;
+    }
 
     function escapeHtmlSafe(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1881,101 +2018,27 @@
         const finished = data.finished || [];
 
         if (!append) {
-        const upGrid = document.getElementById('tourney-upcoming-grid');
-        if (upcoming.length > 0) {
-          upGrid.innerHTML = upcoming.map(t => {
-            const prizeLabel = t.prize_text || (t.prize ? fmtPrize(t.prize) : '');
-            const fmtNorm = t.format ? t.format.replace('x', '×') : '';
-            const tierNorm = t.tier ? `${t.tier} ур.` : '';
-            const titleStr = String(t.title || '');
-            const metaParts = [];
-            if (fmtNorm && !titleStr.includes(fmtNorm) && !titleStr.includes(t.format)) metaParts.push(fmtNorm);
-            if (tierNorm && !titleStr.includes(t.tier)) metaParts.push(tierNorm);
-            const meta = metaParts.join(' · ');
-            const modeBadge = renderModeBadge(t.mode);
-            const dateStr = fmtTourneyDate(t.start_at || t.reg_end_at);
-            return `<div class="flex flex-col justify-between gap-3.5 rounded-2xl border border-[#1d2432] bg-[#10151e] p-5 hover:border-amber-500/35 transition">
-              <div class="flex items-start gap-3.5">
-                ${t.logo ? `<img src="${escapeHtmlSafe(t.logo)}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-xl object-contain bg-[#0b0f16] border border-[#1f2736] p-1" onerror="this.style.display='none'" />` : ''}
-                <div class="min-w-0 flex-1">
-                  <h3 class="text-base font-bold text-white leading-snug">${escapeHtmlSafe(t.title)}</h3>
-                  ${(modeBadge || meta) ? `<div class="mt-1.5 flex flex-wrap items-center gap-2">${modeBadge}${meta ? `<span class="text-xs text-slate-300">${escapeHtmlSafe(meta)}</span>` : ''}</div>` : ''}
-                  ${dateStr ? `<p class="mt-1.5 text-sm font-semibold text-amber-300 mono">${escapeHtmlSafe(dateStr)}</p>` : ''}
-                  ${(() => {
-                    const rl = fmtRegLeft(t.reg_end_at);
-                    return rl ? `<p class="mt-0.5 text-xs font-medium ${rl.cls}">${escapeHtmlSafe(rl.text)}</p>` : '';
-                  })()}
-                </div>
-              </div>
-              <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#181f2c]">
-                <div class="min-w-0 text-xs text-slate-300 truncate">
-                  ${prizeLabel ? `<span class="text-amber-300 font-semibold">${escapeHtmlSafe(prizeLabel)}</span>` : (t.teams_count ? `Команд: <strong class="text-white mono">${t.teams_count}</strong>` : 'Регистрация открыта')}
-                </div>
-                <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer"
-                  class="rounded-xl bg-amber-500 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap shrink-0">
-                  Открыть ↗
-                </a>
-              </div>
-            </div>`;
-          }).join('');
-          upWrap.classList.remove('hidden');
-        } else {
-          upWrap.classList.add('hidden');
-        }
+          tourneyUpcomingData = upcoming;
+          if (upcoming.length > 0) {
+            applyTourneyUpcomingFilter();
+            upWrap.classList.remove('hidden');
+          } else {
+            upWrap.classList.add('hidden');
+          }
         }
 
-        const finList = document.getElementById('tourney-finished-list');
         if (finished.length > 0) {
-          const rankBadge = (pos) => {
-            if (pos === 1) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-300 mono">1</span>';
-            if (pos === 2) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-300/15 border border-slate-300/35 text-xs font-bold text-slate-200 mono">2</span>';
-            if (pos === 3) return '<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 border border-orange-400/35 text-xs font-bold text-orange-300 mono">3</span>';
-            return `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center text-xs text-slate-500 mono">${pos}</span>`;
-          };
           if (!append) {
             tourneyFinIds = new Set();
-            finList.innerHTML = '';
+            tourneyFinishedData = [];
           }
-          const newItems = finished.filter(t => {
-            if (!t || tourneyFinIds.has(t.id)) return false;
+          finished.forEach(t => {
+            if (!t || tourneyFinIds.has(t.id)) return;
             tourneyFinIds.add(t.id);
-            return true;
+            tourneyFinishedData.push(t);
           });
           tourneyFinPage = targetPage;
-          finList.insertAdjacentHTML('beforeend', newItems.map(t => {
-            const top3 = Array.isArray(t.top3) ? t.top3 : [];
-            const prizeLabel = t.prize_text || (t.prize ? fmtPrize(t.prize) : '');
-            const fmtNorm = t.format ? t.format.replace('x', '×') : '';
-            const tierNorm = t.tier ? `${t.tier} ур.` : '';
-            const titleStr = String(t.title || '');
-            const metaParts = [];
-            if (fmtNorm && !titleStr.includes(fmtNorm) && !titleStr.includes(t.format)) metaParts.push(fmtNorm);
-            if (tierNorm && !titleStr.includes(t.tier)) metaParts.push(tierNorm);
-            if (t.teams_count) metaParts.push(`${t.teams_count} ком.`);
-            const ds = fmtTourneyDate(t.start_at);
-            if (ds) metaParts.push(ds);
-            const meta = metaParts.join(' · ');
-            const hasMultiBrackets = top3.some(w => Number(w.position) === 1) && top3.filter(w => Number(w.position) === 1).length > 1;
-            const podiumHtml = top3.length > 0
-              ? top3.map(w => `<div class="flex items-center gap-2.5 text-sm">
-                  ${rankBadge(Number(w.position) || 0)}
-                  <span class="font-semibold text-white truncate">${escapeHtmlSafe(w.owner)}</span>
-                  <span class="text-xs text-slate-400 truncate ml-auto">${escapeHtmlSafe(w.team)}</span>
-                </div>`).join('')
-              : '<div class="text-sm text-slate-500">Победители пока не загружены</div>';
-            return `<div class="rounded-2xl border border-[#1d2432] bg-[#10151e] p-5 flex flex-col gap-3.5">
-              <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#181f2c]">
-                ${t.logo ? `<img src="${escapeHtmlSafe(t.logo)}" alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-xl object-contain bg-[#0b0f16] border border-[#1f2736] p-1" onerror="this.style.display='none'" />` : ''}
-                <div class="min-w-0 flex-1">
-                  <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer" class="text-base font-bold text-white hover:text-amber-300 transition truncate block">${escapeHtmlSafe(t.title)}</a>
-                  ${(t.mode || meta) ? `<div class="mt-1 flex flex-wrap items-center gap-2">${renderModeBadge(t.mode)}${meta ? `<span class="text-xs text-slate-300">${escapeHtmlSafe(meta)}</span>` : ''}</div>` : ''}
-                  ${prizeLabel ? `<p class="mt-0.5 text-xs font-medium text-amber-300">${escapeHtmlSafe(prizeLabel)}${hasMultiBrackets ? ' · 2 сетки' : ''}</p>` : (hasMultiBrackets ? '<p class="mt-0.5 text-xs text-slate-400">2 сетки</p>' : '')}
-                </div>
-                <a href="${escapeHtmlSafe(t.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-amber-300 text-sm shrink-0 transition" title="Открыть турнир">↗</a>
-              </div>
-              <div class="space-y-2.5">${podiumHtml}</div>
-            </div>`;
-          }).join(''));
+          applyTourneyFinishedFilter();
           finWrap.classList.remove('hidden');
           const hasMore = (data.has_more !== undefined) ? Boolean(data.has_more) : (finished.length >= 6);
           if (moreWrap) moreWrap.classList.toggle('hidden', !hasMore);
@@ -1986,7 +2049,7 @@
           moreWrap.classList.add('hidden');
         }
 
-        if (upcoming.length === 0 && finished.length === 0) {
+        if (upcoming.length === 0 && finished.length === 0 && !append) {
           errBox.textContent = 'Портал не вернул турниры. Попробуй нажать «Обновить» чуть позже.';
           errBox.classList.remove('hidden');
         } else {
@@ -2011,6 +2074,46 @@
 
     document.getElementById('tourney-refresh-btn').addEventListener('click', () => loadTournaments({ append: false }));
     document.getElementById('tourney-more-btn').addEventListener('click', () => loadTournaments({ append: true }));
+
+    document.querySelectorAll('.t-ufmt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const picked = btn.getAttribute('data-ufmt');
+        tourneyUpFilter = (picked !== 'all' && tourneyUpFilter === picked) ? 'all' : picked;
+        document.querySelectorAll('.t-ufmt-btn').forEach(b => {
+          b.className = b.getAttribute('data-ufmt') === tourneyUpFilter
+            ? 't-ufmt-btn rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition'
+            : 't-ufmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition';
+        });
+        applyTourneyUpcomingFilter();
+      });
+    });
+
+    document.querySelectorAll('.t-ffmt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const picked = btn.getAttribute('data-ffmt');
+        tourneyFinFilter = (picked !== 'all' && tourneyFinFilter === picked) ? 'all' : picked;
+        document.querySelectorAll('.t-ffmt-btn').forEach(b => {
+          b.className = b.getAttribute('data-ffmt') === tourneyFinFilter
+            ? 't-ffmt-btn rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition'
+            : 't-ffmt-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition';
+        });
+        applyTourneyFinishedFilter();
+      });
+    });
+
+    document.querySelectorAll('.t-ftier-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const picked = btn.getAttribute('data-ftier');
+        tourneyFinTier = (picked !== 'all' && tourneyFinTier === picked) ? 'all' : picked;
+        document.querySelectorAll('.t-ftier-btn').forEach(b => {
+          const isAll = b.getAttribute('data-ftier') === 'all';
+          b.className = b.getAttribute('data-ftier') === tourneyFinTier
+            ? 't-ftier-btn rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-slate-950 transition' + (isAll ? '' : ' mono')
+            : 't-ftier-btn rounded-lg border border-[#232c3d] bg-[#10151e] px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white transition' + (isAll ? '' : ' mono');
+        });
+        applyTourneyFinishedFilter();
+      });
+    });
 
     initVisitorCounter();
     updateCounters();
