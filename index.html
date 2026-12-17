@@ -53,7 +53,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="text-sm sm:text-base font-bold tracking-tight text-white truncate">PLOF ModPack</span>
-            <span class="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[11px] font-medium text-amber-300 mono">1.47.0.0</span>
+            <button id="changelog-btn" type="button" title="История обновлений" class="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[11px] font-medium text-amber-300 mono hover:bg-amber-500/25 hover:border-amber-400/50 transition cursor-pointer">1.47.0.0</button>
           </div>
           <p class="text-[11px] text-slate-500 truncate">от INIova · Fair-Play</p>
         </div>
@@ -73,9 +73,6 @@
           <span class="text-slate-600">·</span>
           <span>Всего <strong id="visits-total" class="text-slate-200 font-semibold mono">—</strong></span>
         </div>
-        <button id="header-install-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition shadow-sm">
-          <span>Установить (<span id="header-count">4</span>)</span>
-        </button>
       </div>
     </div>
   </header>
@@ -159,23 +156,6 @@
           </form>
         </div>
 
-        <!-- Worker URL Setup Box (shown if not configured) -->
-        <div id="worker-setup-box" class="hidden mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div class="text-xs text-slate-300 leading-relaxed">
-              <strong class="text-amber-300">Нужен адрес Cloudflare Worker:</strong> вставь ссылку вида <span class="mono text-slate-200">https://plof-onslaught.xxx.workers.dev</span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <input id="worker-url-input" type="url" placeholder="https://...workers.dev"
-                class="w-56 sm:w-64 rounded-lg border border-[#263042] bg-[#090c11] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none mono" />
-              <button id="save-worker-btn" type="button"
-                class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition">
-                Сохранить
-              </button>
-            </div>
-          </div>
-        </div>
-
         <!-- Progress Bar -->
         <div id="onslaught-progress-wrap" class="hidden mt-4">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
@@ -204,7 +184,6 @@
               <input id="only-ranked-cb" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-600 bg-[#090c11] accent-amber-500" />
               <span>Только Чемпион+</span>
             </label>
-            <button id="toggle-worker-btn" type="button" class="text-slate-500 hover:text-slate-300 transition">Прокси</button>
           </div>
         </div>
       </div>
@@ -557,6 +536,60 @@
     </div>
   </div>
 
+  <!-- Changelog Modal -->
+  <div id="changelog-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-[#263042] bg-[#10151e] p-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white">История обновлений</h3>
+          <p class="mt-0.5 text-xs text-slate-400">Что менялось на сайте и в модах</p>
+        </div>
+        <button id="close-changelog-btn" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="mt-4 max-h-[65vh] overflow-y-auto space-y-3 pr-1">
+        <div class="rounded-xl border border-amber-500/25 bg-[#0b0f16] p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-amber-300">17 декабря 2026</span>
+            <span class="rounded bg-amber-500/10 border border-amber-500/25 px-1.5 py-0.5 text-[10px] font-medium text-amber-200 mono">Сайт</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4">
+            <li>Убрана дублирующая кнопка «Установить» в шапке и настройка «Прокси» во вкладке «Натиск».</li>
+            <li>Добавлена история обновлений (открывается по клику на версию <span class="mono text-amber-300">1.47.0.0</span>).</li>
+          </ul>
+        </div>
+        <div class="rounded-xl border border-[#1d2432] bg-[#0b0f16] p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200">Декабрь 2026</span>
+            <span class="rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 mono">ГК и интерфейс</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4">
+            <li>Калькулятор «Победа над лидером» теперь показывает, сколько очков отдаёт лидер при поражении.</li>
+            <li>Иконка плова в шапке ведёт на страницу клана <span class="mono text-slate-200">[PLOF]</span>.</li>
+            <li>Исправлено переключение миссий ГК (1–6) и добавлен фильтр по наградам.</li>
+            <li>Добавлена боковая панель полезных сайтов от INIova с иконками.</li>
+          </ul>
+        </div>
+        <div class="rounded-xl border border-[#1d2432] bg-[#0b0f16] p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200">Патч 1.47.0.0</span>
+            <span class="rounded bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 mono">Моды</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4">
+            <li><span class="mono text-slate-200">mod_hide_badges</span> v0.1.0 — скрывает нашивки игроков в бою.</li>
+            <li><span class="mono text-slate-200">mod_onslaught_stats</span> v1.2.4 — статистика Натиска (Чемпион+) и сводка в чат по <span class="mono text-slate-200">F9</span>.</li>
+            <li><span class="mono text-slate-200">mod_net_monitor</span> v1.0.3 — джиттер пинга, счётчик и процент лагов.</li>
+            <li><span class="mono text-slate-200">mod_bo_tracker</span> v1.2.0 — трекер серий BO3/BO5 и урона команды (<span class="mono text-slate-200">F10</span>).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button id="changelog-ok-btn" type="button" class="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-[#2a3446] bg-[#141a24] px-4 py-2.5 text-xs font-medium text-slate-100 shadow-2xl">
     <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
@@ -672,7 +705,6 @@
     function updateCounters() {
       const count = selectedIds.size;
       document.getElementById('selected-count').textContent = count;
-      document.getElementById('header-count').textContent = count;
       document.getElementById('hero-install-btn').disabled = count === 0;
       document.getElementById('hero-uninstall-btn').disabled = count === 0;
     }
@@ -1033,7 +1065,6 @@
       copyText(document.getElementById('mods-path').textContent, 'Путь к папке модов скопирован');
     });
 
-    document.getElementById('header-install-btn').addEventListener('click', startInstallFlow);
     document.getElementById('hero-install-btn').addEventListener('click', startInstallFlow);
     document.getElementById('hero-uninstall-btn').addEventListener('click', startUninstallFlow);
 
@@ -1120,12 +1151,7 @@
     let isClanLoading = false;
 
     function getWorkerUrl() {
-      if (DEFAULT_WORKER_URL) return DEFAULT_WORKER_URL.replace(/\/+$/, '');
-      try {
-        return (localStorage.getItem('plof_worker_url') || '').trim().replace(/\/+$/, '');
-      } catch (e) {
-        return '';
-      }
+      return DEFAULT_WORKER_URL.replace(/\/+$/, '');
     }
 
     function switchTab(tab) {
@@ -1153,9 +1179,7 @@
       if (tab === 'onslaught') {
         viewOnslaught.classList.remove('hidden');
         btnOnslaught.className = activeCls;
-        if (!getWorkerUrl()) {
-          document.getElementById('worker-setup-box').classList.remove('hidden');
-        } else if (clanRows.length === 0 && !isClanLoading) {
+        if (clanRows.length === 0 && !isClanLoading) {
           loadClanOnslaught(document.getElementById('clan-tag-input').value);
         }
       } else if (tab === 'cw') {
@@ -1262,19 +1286,22 @@
       document.getElementById('onslaught-progress-text').textContent = text;
     }
 
+    async function fetchWithTimeout(url, timeoutMs = 15000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function loadClanOnslaught(tagRaw) {
       if (isClanLoading) return;
       const errBox = document.getElementById('onslaught-error');
       errBox.classList.add('hidden');
 
       const workerUrl = getWorkerUrl();
-      if (!workerUrl) {
-        document.getElementById('worker-setup-box').classList.remove('hidden');
-        errBox.textContent = 'Сначала укажи адрес Cloudflare Worker выше.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
       const tag = tagRaw.trim().toUpperCase();
       if (!tag) return;
 
@@ -1285,7 +1312,7 @@
 
       try {
         setOnslaughtProgress(10, `Поиск клана [${tag}]...`);
-        const sResp = await fetch(`${workerUrl}/?action=search&tag=${encodeURIComponent(tag)}`);
+        const sResp = await fetchWithTimeout(`${workerUrl}/?action=search&tag=${encodeURIComponent(tag)}`, 12000);
         if (!sResp.ok) throw new Error('Ошибка поиска клана (HTTP ' + sResp.status + ')');
         const sRaw = await sResp.text();
         let clansJson;
@@ -1312,7 +1339,7 @@
         }
 
         setOnslaughtProgress(25, `Загрузка состава [${matchTag}]...`);
-        const cResp = await fetch(`${workerUrl}/?action=clan&clan_id=${matchId}`);
+        const cResp = await fetchWithTimeout(`${workerUrl}/?action=clan&clan_id=${matchId}`, 15000);
         if (!cResp.ok) throw new Error('Ошибка загрузки состава клана (HTTP ' + cResp.status + ')');
         const cRaw = await cResp.text();
         let cData;
@@ -1353,7 +1380,7 @@
           const pct = Math.min(95, 25 + Math.round(((i + chunk.length) / ids.length) * 70));
           setOnslaughtProgress(pct, `Загрузка Натиска: ${Math.min(i + chunk.length, ids.length)} из ${ids.length}...`);
 
-          const oResp = await fetch(`${workerUrl}/?action=onslaught&ids=${chunk.join(',')}`);
+          const oResp = await fetchWithTimeout(`${workerUrl}/?action=onslaught&ids=${chunk.join(',')}`, 15000);
           if (oResp.ok) {
             const batch = await oResp.json();
             Object.keys(batch || {}).forEach(aid => {
@@ -1383,7 +1410,13 @@
         renderClanTable();
       } catch (err) {
         document.getElementById('onslaught-progress-wrap').classList.add('hidden');
-        errBox.textContent = err.message || 'Не удалось загрузить данные.';
+        const rawMsg = (err && err.message) ? err.message : '';
+        const isTimeout = err && err.name === 'AbortError';
+        errBox.textContent = isTimeout
+          ? 'Сервер состава клана не ответил за 15 секунд (возможны проблемы на стороне портала tanki.su). Нажми «Показать» ещё раз чуть позже.'
+          : (rawMsg === 'Failed to fetch' || rawMsg.includes('NetworkError'))
+            ? 'Не удалось связаться с сервером Натиска. В предпросмотре браузера запросы могут блокироваться — проверь на GitHub Pages или нажми «Показать» ещё раз.'
+            : (rawMsg || 'Не удалось загрузить данные.');
         errBox.classList.remove('hidden');
       } finally {
         isClanLoading = false;
@@ -1663,25 +1696,6 @@
 
     document.getElementById('only-ranked-cb').addEventListener('change', renderClanTable);
 
-    document.getElementById('toggle-worker-btn').addEventListener('click', () => {
-      const box = document.getElementById('worker-setup-box');
-      box.classList.toggle('hidden');
-      const cur = getWorkerUrl();
-      if (cur) document.getElementById('worker-url-input').value = cur;
-    });
-
-    document.getElementById('save-worker-btn').addEventListener('click', () => {
-      const val = document.getElementById('worker-url-input').value.trim().replace(/\/+$/, '');
-      if (!val || !val.startsWith('https://')) {
-        showToast('Введи корректную ссылку https://...');
-        return;
-      }
-      try { localStorage.setItem('plof_worker_url', val); } catch (e) {}
-      document.getElementById('worker-setup-box').classList.add('hidden');
-      showToast('Адрес прокси сохранён');
-      loadClanOnslaught(document.getElementById('clan-tag-input').value);
-    });
-
     document.querySelectorAll('#onslaught-table-wrap thead th[data-sort]').forEach(th => {
       th.addEventListener('click', () => {
         const key = th.getAttribute('data-sort');
@@ -1692,6 +1706,25 @@
         }
         renderClanTable();
       });
+    });
+
+    const changelogModal = document.getElementById('changelog-modal');
+    function openChangelog() {
+      changelogModal.classList.remove('hidden');
+      changelogModal.classList.add('flex');
+    }
+    function closeChangelog() {
+      changelogModal.classList.add('hidden');
+      changelogModal.classList.remove('flex');
+    }
+    document.getElementById('changelog-btn').addEventListener('click', openChangelog);
+    document.getElementById('close-changelog-btn').addEventListener('click', closeChangelog);
+    document.getElementById('changelog-ok-btn').addEventListener('click', closeChangelog);
+    changelogModal.addEventListener('click', (e) => {
+      if (e.target === changelogModal) closeChangelog();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !changelogModal.classList.contains('hidden')) closeChangelog();
     });
 
     initVisitorCounter();
