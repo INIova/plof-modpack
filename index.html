@@ -53,7 +53,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="text-sm sm:text-base font-bold tracking-tight text-white truncate">PLOF ModPack</span>
-            <button id="changelog-btn" type="button" title="История обновлений" class="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[11px] font-medium text-amber-300 mono hover:bg-amber-500/25 hover:border-amber-400/50 transition cursor-pointer">1.47.0.0</button>
+            <span class="text-xs font-medium text-amber-400/90 mono">1.47.0.0</span>
           </div>
           <p class="text-[11px] text-slate-500 truncate">от INIova · Fair-Play</p>
         </div>
@@ -66,7 +66,15 @@
         <button id="tab-tourney-btn" type="button" class="rounded-lg px-2 sm:px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap">Турниры</button>
       </nav>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="changelog-bell-btn" type="button" title="История обновлений" aria-label="История обновлений"
+          class="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#1d2432] bg-[#10151e] text-slate-300 hover:border-amber-500/45 hover:text-amber-300 transition cursor-pointer">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+          </svg>
+          <span id="changelog-unread-dot" class="hidden absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[#090c11]"></span>
+        </button>
         <div id="visitor-badge" title="Посетители сайта" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#1d2432] bg-[#10151e] px-2.5 py-1.5 text-[11px] text-slate-400">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
           <span>Сегодня <strong id="visits-today" class="text-slate-200 font-semibold mono">—</strong></span>
@@ -360,8 +368,11 @@
         <div id="tourney-upcoming-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
       </div>
 
-      <div id="tourney-finished-wrap" class="hidden space-y-3">
-        <h2 class="text-base font-bold text-white px-1">Победители последних турниров</h2>
+      <div id="tourney-finished-wrap" class="hidden space-y-3 !mt-8 pt-7 border-t border-[#232c3d]">
+        <div class="flex items-center gap-2.5 px-1">
+          <h2 class="text-base font-bold text-white">Победители последних турниров</h2>
+          <span class="rounded-md border border-[#263042] bg-[#10151e] px-2 py-0.5 text-[11px] font-medium text-slate-400">Архив · 1–2–3 места</span>
+        </div>
         <div id="tourney-finished-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
         <div id="tourney-more-wrap" class="hidden pt-1 text-center">
           <button id="tourney-more-btn" type="button"
@@ -581,7 +592,8 @@
           </div>
           <ul class="mt-2 space-y-1 text-xs text-slate-300 leading-relaxed list-disc pl-4">
             <li>Убрана дублирующая кнопка «Установить» в шапке и настройка «Прокси» во вкладке «Натиск».</li>
-            <li>Во вкладке «Турниры» появилось автоматическое расписание и 1–2–3 места прошедших турниров с портала Лесты.</li>
+            <li>Во вкладке «Турниры» появилось автоматическое расписание (время по <strong>МСК</strong>, таймер до конца регистрации, цветные плашки режимов), победители 1–2–3 мест (включая 2 сетки) и кнопка «Показать ещё».</li>
+            <li>Исправлено отображение формата <span class="mono text-slate-200">7×7</span> (без запасных игроков).</li>
             <li>Добавлена история обновлений (открывается по клику на версию <span class="mono text-amber-300">1.47.0.0</span>).</li>
           </ul>
         </div>
@@ -1738,15 +1750,25 @@
     });
 
     const changelogModal = document.getElementById('changelog-modal');
+    const CHANGELOG_VERSION = '2026-12-17-v2';
+    const unreadDot = document.getElementById('changelog-unread-dot');
+    try {
+      if (localStorage.getItem('plof_seen_changelog') !== CHANGELOG_VERSION && unreadDot) {
+        unreadDot.classList.remove('hidden');
+      }
+    } catch (e) {}
+
     function openChangelog() {
       changelogModal.classList.remove('hidden');
       changelogModal.classList.add('flex');
+      if (unreadDot) unreadDot.classList.add('hidden');
+      try { localStorage.setItem('plof_seen_changelog', CHANGELOG_VERSION); } catch (e) {}
     }
     function closeChangelog() {
       changelogModal.classList.add('hidden');
       changelogModal.classList.remove('flex');
     }
-    document.getElementById('changelog-btn').addEventListener('click', openChangelog);
+    document.getElementById('changelog-bell-btn').addEventListener('click', openChangelog);
     document.getElementById('close-changelog-btn').addEventListener('click', closeChangelog);
     document.getElementById('changelog-ok-btn').addEventListener('click', closeChangelog);
     changelogModal.addEventListener('click', (e) => {
@@ -1819,6 +1841,7 @@
       }
       return `<span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${cls}">${escapeHtmlSafe(m)}</span>`;
     }
+
 
     async function loadTournaments(opts = {}) {
       const append = Boolean(opts.append);
