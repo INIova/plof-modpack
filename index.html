@@ -812,17 +812,73 @@
       },
       {
         id: 'blacklist',
-        name: 'Безлимитный тихий ЧС',
-        file: 'mod_blacklist.pyc',
-        version: 'v2.1.0',
+        name: 'Безлимитный ЧС',
+        file: 'plof.blacklist_1.0.0.mtmod',
+        version: 'v1.0',
         status: 'paused',
-        statusLabel: 'Скоро',
+        statusLabel: 'В разработке',
         hotkeys: ['ПКМ по нику'],
         defaultChecked: false,
         available: false,
-        short: 'Обходит лимит в 1000 человек в чёрном списке без уведомлений.',
-        howItWorks: 'Добавляй и удаляй через меню ПКМ по нику. Скрывает ЛС в ангаре, приглашения и боевой чат.',
-        tech: 'mods/configs/unlimited_bl.json'
+        short: 'Отдельный .mtmod: безлимитный чёрный список без заметок и команд — игроки не пропадают после лимита и сохраняются при обновлениях.',
+        howItWorks: 'Автоматически подхватывает текущий игровой ЧС и хранит базу отдельно в %APPDATA%\\PLOF\\blacklist.json (плюс резервная копия).',
+        tech: 'mods/1.47.0.0/ · %APPDATA%/PLOF/blacklist.json'
+      },
+      {
+        id: 'quick_demount',
+        name: 'Быстрый демонтаж оборудования',
+        file: 'panikaxa.quick_demount.mtmod',
+        version: 'v1.0',
+        status: 'paused',
+        statusLabel: 'Скоро',
+        hotkeys: ['Ангар'],
+        defaultChecked: false,
+        available: false,
+        short: 'Снимает нужное оборудование с другого танка прямо из текущего окна — без поиска по всей карусели.',
+        howItWorks: 'На карточке оборудования появляется кнопка со списком танков, где оно стоит. Выбираешь машину и подтверждаешь демонтаж стандартным окном игры (по мотивам Panikaxa).',
+        tech: 'mods/1.47.0.0/'
+      },
+      {
+        id: 'commander_camera',
+        name: 'Командирская камера',
+        file: 'plof.camera_1.0.0.mtmod',
+        version: 'v1.0',
+        status: 'paused',
+        statusLabel: 'В разработке',
+        hotkeys: ['Колесо мыши', 'ModsSettings'],
+        defaultChecked: false,
+        available: false,
+        short: 'Отдельный .mtmod: настройка дальности отдаления камеры и тактического обзора, плюс отключение тряски прямо в ангаре.',
+        howItWorks: 'Настраивается через «Настройка модификаций» (ModsListAPI + ModsSettingsAPI) и учитывает встроенную настройку командирской камеры в клиенте.',
+        tech: 'mods/1.47.0.0/ · ModsSettingsAPI'
+      },
+      {
+        id: 'spotted_counter',
+        name: 'Подсчёт засвеченных',
+        file: 'plof.spotted_counter.mtmod',
+        version: 'v1.0',
+        status: 'paused',
+        statusLabel: 'В планах',
+        hotkeys: ['Авто', 'ModsSettings'],
+        defaultChecked: false,
+        available: false,
+        short: 'Миниатюрная лампочка и цифра над списком врагов: показывает, сколько живых противников сейчас в засвете и сколько ещё не светились (для 7×7 и 15×15).',
+        howItWorks: 'Компактная плашка в стиле интерфейса игры без лишнего шума. В настройках можно выключить счётчик «не светились», поменять размер и позицию.',
+        tech: 'mods/1.47.0.0/ · ModsSettingsAPI'
+      },
+      {
+        id: 'replay_manager',
+        name: 'Менеджер реплеев',
+        file: 'mod_replay_manager.mtmod',
+        version: 'v1.0',
+        status: 'paused',
+        statusLabel: 'Скоро',
+        hotkeys: ['Ангар'],
+        defaultChecked: false,
+        available: false,
+        short: 'Просмотр, поиск и запуск сохранённых реплеев прямо из ангара — удобно пересматривать бои ГК, Спринтов и Натиска.',
+        howItWorks: 'Открывает список всех реплеев с фильтром по танку, карте и дате, без ручного поиска файлов в папке replays.',
+        tech: 'mods/1.47.0.0/'
       },
       {
         id: 'hangar_fps',
@@ -837,6 +893,34 @@
         short: 'Ограничивает FPS в ангаре под частоту монитора.',
         howItWorks: 'Заморожен: на 60 Гц мониторе через настройки клиента и так держится 59–60 FPS.',
         tech: 'g_monitorSettings + ResMgr'
+      },
+      {
+        id: 'mods_list_api',
+        name: 'Меню с установленными модами',
+        file: 'me.poliroid.modslistapi_1.6.01.mtmod',
+        version: 'v1.6.01',
+        status: 'paused',
+        statusLabel: 'База',
+        hotkeys: ['Ангар'],
+        defaultChecked: false,
+        available: false,
+        short: 'Добавляет кнопку списка модов в правом нижнем углу ангара — точка входа для настроек камеры, счётчика засвета и других модов.',
+        howItWorks: 'Стандартная библиотека ModsListAPI (poliroid). Нужна для работы любых модов с окном настроек внутри игры.',
+        tech: 'mods/1.47.0.0/ · Библиотека'
+      },
+      {
+        id: 'mods_settings_api',
+        name: 'Настройки модов в игре',
+        file: 'izeberg.modssettingsapi_1.7.2.mtmod',
+        version: 'v1.7.2',
+        status: 'paused',
+        statusLabel: 'База',
+        hotkeys: ['ModsList'],
+        defaultChecked: false,
+        available: false,
+        short: 'Открывает удобное окно настроек модов прямо в ангаре: ползунки дальности, чекбоксы и переключение параметров без перезапуска.',
+        howItWorks: 'Стандартная библиотека ModsSettingsAPI (izeberg). Работает в паре с ModsListAPI и автоматически подключает моды PLOF с настройками.',
+        tech: 'mods/1.47.0.0/ · Библиотека'
       }
     ];
 
@@ -1326,7 +1410,7 @@
       }
     });
 
-    const CLEAN_MODS_BAT_CONTENT = "@echo off\r\nchcp 65001 >nul\r\ntitle PLOF ModPack - Polnaya ochistka modov i kesha\r\n\r\necho ==================================================\r\necho   PLOF ModPack - Polnaya ochistka modov i kesha\r\necho ==================================================\r\necho.\r\n\r\n:: 1. Check if the game is running\r\ntasklist /FI \"IMAGENAME eq Tanki.exe\" 2>NUL | find /I /N \"Tanki.exe\">NUL\r\nif \"%ERRORLEVEL%\"==\"0\" (\r\n    echo [!] Igra \"Mir tankov\" seychas zapushena!\r\n    echo     Zakroy igru i zapusti etot fayl eshche raz.\r\n    echo.\r\n    pause\r\n    exit /b 1\r\n)\r\n\r\n:: 2. Detect game folder (same folder as .bat, or common paths, or ask user)\r\nset \"GAME_DIR=\"\r\nif exist \"%~dp0Tanki.exe\" set \"GAME_DIR=%~dp0\"\r\nif not defined GAME_DIR if exist \"D:\\Games\\Mir_Tankov_RU\\Tanki\\Tanki.exe\" set \"GAME_DIR=D:\\Games\\Mir_Tankov_RU\\Tanki\\\"\r\nif not defined GAME_DIR if exist \"D:\\Games\\Tanki\\Tanki.exe\" set \"GAME_DIR=D:\\Games\\Tanki\\\"\r\nif not defined GAME_DIR if exist \"C:\\Games\\Mir_Tankov_RU\\Tanki\\Tanki.exe\" set \"GAME_DIR=C:\\Games\\Mir_Tankov_RU\\Tanki\\\"\r\nif not defined GAME_DIR if exist \"C:\\Games\\Tanki\\Tanki.exe\" set \"GAME_DIR=C:\\Games\\Tanki\\\"\r\n\r\nif not defined GAME_DIR (\r\n    echo Papka s igroy ne naydena avtomaticheski.\r\n    echo Peretashchi papku igry (gde lezhit Tanki.exe^) syuda i nazhmi Enter:\r\n    set /p \"USER_DIR=> \"\r\n    set \"USER_DIR=%USER_DIR:\"=%\"\r\n    if exist \"%USER_DIR%\\Tanki.exe\" (\r\n        set \"GAME_DIR=%USER_DIR%\\\"\r\n    ) else (\r\n        echo [!] V ukazannoy papke net Tanki.exe. Ochistka otmenena.\r\n        pause\r\n        exit /b 1\r\n    )\r\n)\r\n\r\necho Naydena papka igry:\r\necho   %GAME_DIR%\r\necho.\r\necho Budet udalyeno:\r\necho   - vsyo soderzhimoe mods\\ (starye versii, configs, mods\\mods, temp i t.d.)\r\necho   - vsyo soderzhimoe res_mods\\ (vse mody i skripty)\r\necho   - logi modov (python.log, xvm.log, pmod.log, wotstat.log)\r\necho   - kesh igry v AppData (BEZ udaleniya preferences.xml - nastroyki sohranyatsya!)\r\necho.\r\necho Replei, skrinshoty i sama igra NE zatragivayutsya.\r\necho.\r\nset /p \"CONFIRM=Prodolzhit? (Y/N): \"\r\nif /I not \"%CONFIRM%\"==\"Y\" (\r\n    if /I not \"%CONFIRM%\"==\"Д\" (\r\n        echo Otmeneno.\r\n        pause\r\n        exit /b 0\r\n    )\r\n)\r\n\r\necho.\r\n:: 3. Wipe mods\\ and res_mods\\ completely\r\nfor %%D in (mods res_mods) do (\r\n    if exist \"%GAME_DIR%%%D\" (\r\n        echo Ochistka %%D\\ ...\r\n        rd /s /q \"%GAME_DIR%%%D\" 2>nul\r\n    )\r\n    mkdir \"%GAME_DIR%%%D\" 2>nul\r\n)\r\n\r\n:: 4. Detect current game version from version.xml and recreate clean empty folders\r\nset \"GAME_VER=\"\r\nif exist \"%GAME_DIR%version.xml\" (\r\n    for /f \"usebackq tokens=*\" %%V in (`powershell -NoProfile -Command \"if (Test-Path '%GAME_DIR%version.xml') { $t = Get-Content '%GAME_DIR%version.xml' -Raw; if ($t -match 'v\\.([0-9\\.]+)') { $matches[1] } }\"`) do (\r\n        set \"GAME_VER=%%V\"\r\n    )\r\n)\r\nif defined GAME_VER (\r\n    echo Sozdanie chistyh papok pod versiyu %GAME_VER% ...\r\n    mkdir \"%GAME_DIR%mods\\%GAME_VER%\" 2>nul\r\n    mkdir \"%GAME_DIR%res_mods\\%GAME_VER%\" 2>nul\r\n)\r\n\r\n:: 5. Remove mod logs in game root\r\nfor %%F in (python.log xvm.log pmod.log wotstat.log) do (\r\n    if exist \"%GAME_DIR%%%F\" (\r\n        del /f /q \"%GAME_DIR%%%F\" 2>nul\r\n        echo Udalen log: %%F\r\n    )\r\n)\r\n\r\n:: 6. Clean game cache in AppData WITHOUT deleting preferences.xml\r\nfor %%R in (\"%APPDATA%\\Lesta\\MirTankov\" \"%APPDATA%\\Lesta\\Tanki\" \"%APPDATA%\\Wargaming.net\\WorldOfTanks\") do (\r\n    if exist %%R (\r\n        echo Ochistka kesha v %%R ...\r\n        for %%C in (account_caches battle_results clan_cache custom_data dossier_cache messenger_cache profile storage_cache veh_cmp_cache web_cache tutorial_cache) do (\r\n            if exist \"%%~R\\%%C\" rd /s /q \"%%~R\\%%C\" 2>nul\r\n        )\r\n    )\r\n)\r\n\r\necho.\r\necho ==================================================\r\necho   GOTOVO! Papka igry i kesh polnostyu ochishcheny.\r\necho   Nastroyki igry (preferences.xml) sohraneny.\r\necho ==================================================\r\necho.\r\npause\r\n";
+    const CLEAN_MODS_BAT_CONTENT = "@echo off\r\nchcp 65001 >nul\r\ntitle PLOF ModPack — Полная очистка модов и кэша\r\n\r\necho ==================================================\r\necho   PLOF ModPack — Полная очистка модов и кэша\r\necho ==================================================\r\necho.\r\n\r\n:: 1. Check if the game is running\r\ntasklist /FI \"IMAGENAME eq Tanki.exe\" 2>NUL | find /I /N \"Tanki.exe\">NUL\r\nif \"%ERRORLEVEL%\"==\"0\" (\r\n    echo [!] Игра «Мир танков» сейчас запущена!\r\n    echo     Закрой игру и запусти этот файл ещё раз.\r\n    echo.\r\n    pause\r\n    exit /b 1\r\n)\r\n\r\n:: 2. Detect game folder (same folder as .bat, or common paths, or ask user)\r\nset \"GAME_DIR=\"\r\nif exist \"%~dp0Tanki.exe\" set \"GAME_DIR=%~dp0\"\r\nif not defined GAME_DIR if exist \"D:\\Games\\Mir_Tankov_RU\\Tanki\\Tanki.exe\" set \"GAME_DIR=D:\\Games\\Mir_Tankov_RU\\Tanki\\\"\r\nif not defined GAME_DIR if exist \"D:\\Games\\Tanki\\Tanki.exe\" set \"GAME_DIR=D:\\Games\\Tanki\\\"\r\nif not defined GAME_DIR if exist \"C:\\Games\\Mir_Tankov_RU\\Tanki\\Tanki.exe\" set \"GAME_DIR=C:\\Games\\Mir_Tankov_RU\\Tanki\\\"\r\nif not defined GAME_DIR if exist \"C:\\Games\\Tanki\\Tanki.exe\" set \"GAME_DIR=C:\\Games\\Tanki\\\"\r\n\r\nif not defined GAME_DIR (\r\n    echo Папка с игрой не найдена автоматически.\r\n    echo Перетащи папку игры (где лежит Tanki.exe^) сюда и нажми Enter:\r\n    set /p \"USER_DIR=> \"\r\n    set \"USER_DIR=%USER_DIR:\"=%\"\r\n    if exist \"%USER_DIR%\\Tanki.exe\" (\r\n        set \"GAME_DIR=%USER_DIR%\\\"\r\n    ) else (\r\n        echo [!] В указанной папке нет Tanki.exe. Очистка отменена.\r\n        pause\r\n        exit /b 1\r\n    )\r\n)\r\n\r\necho Найдена папка игры:\r\necho   %GAME_DIR%\r\necho.\r\necho Будет удалено:\r\necho   - всё содержимое mods\\ (старые версии, configs, mods\\mods, temp и т.д.)\r\necho   - всё содержимое res_mods\\ (все моды и скрипты)\r\necho   - логи модов (python.log, xvm.log, pmod.log, wotstat.log)\r\necho   - кэш игры в AppData (БЕЗ удаления preferences.xml — настройки сохранятся!)\r\necho.\r\necho Реплеи, скриншоты и сама игра НЕ затрагиваются.\r\necho.\r\nset /p \"CONFIRM=Продолжить? (Y/N): \"\r\nif /I not \"%CONFIRM%\"==\"Y\" (\r\n    if /I not \"%CONFIRM%\"==\"Д\" (\r\n        echo Отменено.\r\n        pause\r\n        exit /b 0\r\n    )\r\n)\r\n\r\necho.\r\n:: 3. Wipe mods\\ and res_mods\\ completely\r\nfor %%D in (mods res_mods) do (\r\n    if exist \"%GAME_DIR%%%D\" (\r\n        echo Очистка %%D\\ ...\r\n        rd /s /q \"%GAME_DIR%%%D\" 2>nul\r\n    )\r\n    mkdir \"%GAME_DIR%%%D\" 2>nul\r\n)\r\n\r\n:: 4. Detect current game version from version.xml and recreate clean empty folders\r\nset \"GAME_VER=\"\r\nif exist \"%GAME_DIR%version.xml\" (\r\n    for /f \"usebackq tokens=*\" %%V in (`powershell -NoProfile -Command \"if (Test-Path '%GAME_DIR%version.xml') { $t = Get-Content '%GAME_DIR%version.xml' -Raw; if ($t -match 'v\\.([0-9\\.]+)') { $matches[1] } }\"`) do (\r\n        set \"GAME_VER=%%V\"\r\n    )\r\n)\r\nif defined GAME_VER (\r\n    echo Создание чистых папок под версию %GAME_VER% ...\r\n    mkdir \"%GAME_DIR%mods\\%GAME_VER%\" 2>nul\r\n    mkdir \"%GAME_DIR%res_mods\\%GAME_VER%\" 2>nul\r\n)\r\n\r\n:: 5. Remove mod logs in game root\r\nfor %%F in (python.log xvm.log pmod.log wotstat.log) do (\r\n    if exist \"%GAME_DIR%%%F\" (\r\n        del /f /q \"%GAME_DIR%%%F\" 2>nul\r\n        echo Удалён лог: %%F\r\n    )\r\n)\r\n\r\n:: 6. Clean game cache in AppData WITHOUT deleting preferences.xml\r\nfor %%R in (\"%APPDATA%\\Lesta\\MirTankov\" \"%APPDATA%\\Lesta\\Tanki\" \"%APPDATA%\\Wargaming.net\\WorldOfTanks\") do (\r\n    if exist %%R (\r\n        echo Очистка кэша в %%R ...\r\n        for %%C in (account_caches battle_results clan_cache custom_data dossier_cache messenger_cache profile storage_cache veh_cmp_cache web_cache tutorial_cache) do (\r\n            if exist \"%%~R\\%%C\" rd /s /q \"%%~R\\%%C\" 2>nul\r\n        )\r\n    )\r\n)\r\n\r\necho.\r\necho ==================================================\r\necho   ГОТОВО! Папка игры и кэш полностью очищены.\r\necho   Настройки игры (preferences.xml) сохранены.\r\necho ==================================================\r\necho.\r\npause\r\n";
     document.getElementById('download-cleaner-bat-btn').addEventListener('click', () => {
       const blob = new Blob([CLEAN_MODS_BAT_CONTENT], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
